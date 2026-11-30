@@ -4,6 +4,8 @@
  */
 (function (G) {
   'use strict';
+  const L = G.L || ((es) => es);
+  const fmtPct = (x, d = 1) => (G.I18N ? G.I18N.num(x * 100, d) + G.I18N.pctSign : (x * 100).toFixed(d) + '%');
 
   // ── Utilities ───────────────────────────────────────────────
   const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
@@ -219,7 +221,7 @@
 
   // ── Group sizes ─────────────────────────────────────────────
   function sizeSourceValue(st, S, id) {
-    if (id === 'time') return { cur: st.turn / 40, ref: 0, name: 'Tendencias sociales de fondo', kind: 'time' };
+    if (id === 'time') return { cur: st.turn / 40, ref: 0, name: L('Tendencias sociales de fondo', 'Long-term social trends'), kind: 'time' };
     if (S.sims[id]) return { cur: st.sims[id], ref: S.sims[id].init, name: S.sims[id].name, kind: 'sim' };
     const p = model(S).policyById[id];
     return { cur: polVal(st, id), ref: p.init == null ? 0 : p.init, name: p.name, kind: 'policy' };
@@ -378,16 +380,16 @@
     const lrPen = pr.lrW * Math.abs(pos.lr - party.lr), cenPen = pr.cenW * Math.abs(pos.cen - party.cen);
     let score = 1 + (pr.aff || 0) - lrPen - cenPen;
     const reasons = [];
-    if (lrPen > 0.3) reasons.push({ ok: false, text: `Te ven demasiado a la ${pos.lr < party.lr ? 'izquierda' : 'derecha'}` });
-    else if (lrPen < 0.15) reasons.push({ ok: true, text: 'Cercanos a ti ideológicamente' });
-    if (cenPen > 0.25) reasons.push({ ok: false, text: `Te ven demasiado ${pos.cen > party.cen ? 'centralista' : 'autonomista'}` });
-    if ((pr.aff || 0) <= -0.3) reasons.push({ ok: false, text: 'Profundamente hostiles a tu partido' });
+    if (lrPen > 0.3) reasons.push({ ok: false, text: L(`Te ven demasiado a la ${pos.lr < party.lr ? 'izquierda' : 'derecha'}`, `They see you as too far to the ${pos.lr < party.lr ? 'left' : 'right'}`) });
+    else if (lrPen < 0.15) reasons.push({ ok: true, text: L('Cercanos a ti ideológicamente', 'Close to you ideologically') });
+    if (cenPen > 0.25) reasons.push({ ok: false, text: L(`Te ven demasiado ${pos.cen > party.cen ? 'centralista' : 'autonomista'}`, `They see you as too ${pos.cen > party.cen ? 'centralist' : 'pro-devolution'}`) });
+    if ((pr.aff || 0) <= -0.3) reasons.push({ ok: false, text: L('Profundamente hostiles a tu partido', 'Deeply hostile to your party') });
     (pr.demands || []).forEach(([pid, thr, bonus]) => {
       const v = polVal(st, pid);
       const pol = model(S).policyById[pid];
-      if (bonus > 0 && v >= thr) { score += bonus; reasons.push({ ok: true, text: `${pol.name}: «${levelLabel(pol, thr)}» o más` }); }
-      else if (bonus > 0) reasons.push({ ok: false, text: `Exige ${pol.name}: «${levelLabel(pol, thr)}» o más` });
-      if (bonus < 0 && v > thr) { score += bonus; reasons.push({ ok: false, text: `Rechaza: ${pol.name}` }); }
+      if (bonus > 0 && v >= thr) { score += bonus; reasons.push({ ok: true, text: L(`${pol.name}: «${levelLabel(pol, thr)}» o más`, `${pol.name}: “${levelLabel(pol, thr)}” or more`) }); }
+      else if (bonus > 0) reasons.push({ ok: false, text: L(`Exige ${pol.name}: «${levelLabel(pol, thr)}» o más`, `Demands ${pol.name}: “${levelLabel(pol, thr)}” or more`) });
+      if (bonus < 0 && v > thr) { score += bonus; reasons.push({ ok: false, text: L(`Rechaza: ${pol.name}`, `Rejects: ${pol.name}`) }); }
     });
     const vote = score >= 0.5 ? 'yes' : score >= 0.2 ? 'abstain' : 'no';
     return { score, vote, reasons };
@@ -428,7 +430,7 @@
   // ── Labels ──────────────────────────────────────────────────
   function levelLabel(p, v) {
     if (p.fmtLevel) return p.fmtLevel(v);
-    const L = p.levels || ['Muy bajo', 'Bajo', 'Moderado', 'Alto', 'Muy alto'];
+    const L = p.levels || (G.L || ((a) => a))(['Muy bajo', 'Bajo', 'Moderado', 'Alto', 'Muy alto'], ['Very low', 'Low', 'Moderate', 'High', 'Very high']);
     return L[Math.min(L.length - 1, Math.floor(v * L.length * 0.9999))];
   }
 
@@ -461,14 +463,14 @@
     return macroParams(S)._fx.map((e) => { const v = sizeSourceValue(st, S, e.t); return { id: e.t, kind: v.kind, name: v.name, amount: e.a, contribution: e.a * (v.cur - v.ref) }; });
   }
   const TAX_BASES = {
-    wages: { name: 'Masa salarial', desc: 'Total de salarios pagados' },
-    wagesProg: { name: 'Masa salarial (progresiva)', desc: 'Salarios, con tramos progresivos' },
-    consumption: { name: 'Consumo', desc: 'Gasto de hogares y turistas' },
-    profits: { name: 'Excedente empresarial', desc: 'Beneficios de las empresas' },
-    tourism: { name: 'Pernoctaciones', desc: 'Estancias turísticas' },
-    gdp: { name: 'PIB nominal', desc: 'Crecimiento más inflación' },
-    ageing: { name: 'Pensionistas', desc: 'Número de jubilados' },
-    unemp: { name: 'Parados', desc: 'Número de desempleados' },
+    wages: { name: L('Masa salarial', 'Wage bill'), desc: L('Total de salarios pagados', 'Total wages paid') },
+    wagesProg: { name: L('Masa salarial (progresiva)', 'Wage bill (progressive)'), desc: L('Salarios, con tramos progresivos', 'Wages, with progressive brackets') },
+    consumption: { name: L('Consumo', 'Consumption'), desc: L('Gasto de hogares y turistas', 'Household and tourist spending') },
+    profits: { name: L('Excedente empresarial', 'Corporate profits'), desc: L('Beneficios de las empresas', 'Company profits') },
+    tourism: { name: L('Pernoctaciones', 'Overnight stays'), desc: L('Estancias turísticas', 'Tourist stays') },
+    gdp: { name: L('PIB nominal', 'Nominal GDP'), desc: L('Crecimiento más inflación', 'Growth plus inflation') },
+    ageing: { name: L('Pensionistas', 'Pensioners'), desc: L('Número de jubilados', 'Number of retirees') },
+    unemp: { name: L('Parados', 'Unemployed'), desc: L('Número de desempleados', 'Number of unemployed') },
   };
 
   // ── Budget ──────────────────────────────────────────────────
@@ -517,9 +519,9 @@
     const otherRev = st.calib.otherRev * gf;
     const otherSpend = st.calib.otherSpend * gf;
     const interest = st.debt * st.effRate;
-    rev.push({ id: '_other', name: 'Otros ingresos (tributos locales, tasas, UE)', v: otherRev }); R += otherRev;
-    spend.push({ id: '_other', name: 'Administración general y otros', v: otherSpend }); X += otherSpend;
-    spend.push({ id: '_interest', name: 'Intereses de la deuda', v: interest }); X += interest;
+    rev.push({ id: '_other', name: L('Otros ingresos (tributos locales, tasas, UE)', 'Other revenue (local taxes, fees, EU)'), v: otherRev }); R += otherRev;
+    spend.push({ id: '_other', name: L('Administración general y otros', 'General administration and other'), v: otherSpend }); X += otherSpend;
+    spend.push({ id: '_interest', name: L('Intereses de la deuda', 'Debt interest'), v: interest }); X += interest;
     rev.sort((a, b) => b.v - a.v); spend.sort((a, b) => b.v - a.v);
     return { revenue: R, spending: X, deficit: X - R, rev, spend, interest, macro: mac };
   }
@@ -558,7 +560,7 @@
       gdp: S.gdp0,
       debt: S.debt0,
       effRate: S.effRate0,
-      capital: diff === 'easy' ? 40 : diff === 'hard' ? 15 : 25,
+      capital: (diff === 'easy' ? 40 : diff === 'hard' ? 15 : 25) + (S.startCapital || 0),
       fatigue: 0,
       history: { sims: {}, groups: {}, polls: [], approval: [], budget: [] },
       news: [],
@@ -605,8 +607,10 @@
     calibrateParties(st, S);
     const v = runVote(st, S);
     const res = seatsFrom(S, v);
-    st.seats = res.seats;
-    st.lastElection = { turn: 0, year: st.year, quarter: st.quarter, shares: v.shares, seats: res.seats, byProvSeats: res.byProvSeats, invest: investiture(st, S, res.seats), initial: true };
+    // A scenario can start from a real Congress instead of the simulated one (the polls stay simulated)
+    const seats0 = S.initialSeats && allParties(S).every((p) => p.id in S.initialSeats) ? Object.assign({}, S.initialSeats) : res.seats;
+    st.seats = seats0;
+    st.lastElection = { turn: 0, year: st.year, quarter: st.quarter, shares: v.shares, seats: seats0, byProvSeats: res.byProvSeats, invest: investiture(st, S, seats0), initial: true };
     recordHistory(st, S, v, res);
     st.snapshot = takeSnapshot(st, S, v);
     // Rewards: start from what is already true, so only progress is celebrated
@@ -617,7 +621,11 @@
     st.groupsWon = {};
     Object.keys(v.groupStats).forEach((g) => (st.groupsWon[g] = v.groupStats[g].player >= GROUP_WON));
     st.leading = isLeading(v.shares);
-    addNews(st, 'info', `${st.player.leader} toma posesión como presidente del Gobierno`, `Tras unas elecciones ajustadas, ${st.player.name} forma un gobierno en minoría con el apoyo de partidos pequeños. Las próximas generales serán en ${S.startYear + 4}.`);
+    // Promises the government starts with (a manifesto or coalition agreement)
+    st.promises = (S.startPromises || []).map((p) => Object.assign({}, p, { status: 'open', madeTurn: 0 }));
+    const open = S.openingNews ? S.openingNews(st, S) : null;
+    if (open) addNews(st, 'info', open.title, open.text);
+    else addNews(st, 'info', L(`${st.player.leader} toma posesión como presidente del Gobierno`, `${st.player.leader} is sworn in as Prime Minister`), L(`Tras unas elecciones ajustadas, ${st.player.name} forma un gobierno en minoría con el apoyo de partidos pequeños. Las próximas generales serán en ${S.startYear + 4}.`, `After a close election, ${st.player.name} forms a minority government backed by smaller parties. The next general election is due in ${S.startYear + 4}.`));
     return st;
   }
 
@@ -673,7 +681,7 @@
     Object.keys(vote.shares).forEach((k) => (poll[k] = Math.max(0, vote.shares[k] + gauss(r) * 0.006 * Math.sqrt(vote.shares[k] * 10))));
     const pt = Object.values(poll).reduce((a, b) => a + b, 0);
     Object.keys(poll).forEach((k) => (poll[k] = +(poll[k] / pt).toFixed(4)));
-    st.history.polls.push({ turn: st.turn, label: `T${st.quarter} ${st.year}`, shares: poll, seats });
+    st.history.polls.push({ turn: st.turn, label: `${L('T', 'Q')}${st.quarter} ${st.year}`, shares: poll, seats });
     st.history.approval.push(+vote.approval.toFixed(4));
     const b = st.lastBudget;
     const mac = b.macro || computeMacro(st, S);
@@ -703,9 +711,9 @@
     return !p.availableFrom || st.year >= p.availableFrom;
   }
   function applyPolicy(st, S, id, active, v) {
-    if (active && !st.policies[id].active && !policyAvailable(st, S, id)) return { ok: false, cost: 0, reason: 'Todavía no es posible' };
+    if (active && !st.policies[id].active && !policyAvailable(st, S, id)) return { ok: false, cost: 0, reason: L('Todavía no es posible', 'Not possible yet') };
     const cost = changeCost(st, S, id, active, v);
-    if (cost > st.capital) return { ok: false, cost, reason: 'No tienes suficiente capital político' };
+    if (cost > st.capital) return { ok: false, cost, reason: L('No tienes suficiente capital político', 'Not enough political capital') };
     const p = model(S).policyById[id];
     const cur = st.policies[id];
     const was = cur.active;
@@ -719,8 +727,8 @@
     st.capital -= cost;
     st.changedThisTurn = st.changedThisTurn || [];
     st.changedThisTurn.push(id);
-    const verb = !was && active ? 'aprobada' : was && !active ? 'derogada' : 'modificada';
-    addNews(st, 'policy', `${p.name}: ${verb}`, active ? `Nuevo nivel: «${levelLabel(p, cur.v)}».` : `${p.name} queda derogada.`);
+    const verb = !was && active ? L('aprobada', 'passed') : was && !active ? L('derogada', 'repealed') : L('modificada', 'changed');
+    addNews(st, 'policy', `${p.name}: ${verb}`, active ? L(`Nuevo nivel: «${levelLabel(p, cur.v)}».`, `New level: “${levelLabel(p, cur.v)}”.`) : L(`${p.name} queda derogada.`, `${p.name} is repealed.`));
     return { ok: true, cost };
   }
 
@@ -778,7 +786,7 @@
       if (now !== was) {
         st.situations[s.id] = now;
         report.situations.push({ id: s.id, on: now });
-        addNews(st, s.bad ? (now ? 'bad' : 'good') : (now ? 'good' : 'bad'), now ? `Comienza: ${s.name}` : `Fin de: ${s.name}`, now ? s.desc : `${s.name}: la situación ha terminado.`);
+        addNews(st, s.bad ? (now ? 'bad' : 'good') : (now ? 'good' : 'bad'), now ? L(`Comienza: ${s.name}`, `Begins: ${s.name}`) : L(`Fin de: ${s.name}`, `Over: ${s.name}`), now ? s.desc : L(`${s.name}: la situación ha terminado.`, `${s.name}: the situation is over.`));
       }
     });
 
@@ -819,7 +827,7 @@
       S.policies.forEach((p) => {
         if (p.availableFrom === st.year) {
           report.unlocked.push(p.id);
-          addNews(st, 'info', `Nueva opción: ${p.name}`, `${p.name} ya es posible.`);
+          addNews(st, 'info', L(`Nueva opción: ${p.name}`, `New option: ${p.name}`), L(`${p.name} ya es posible.`, `${p.name} is now possible.`));
         }
       });
     }
@@ -840,11 +848,11 @@
         const alt = alternativeGovernment(st, S, st.seats);
         const lead = v.shares[alt.leader] > v.shares.player;
         if (alt.success && lead && r() < 0.35) {
-          st.gameOver = { reason: 'censure', title: 'Moción de censura', text: `${partyName(S, alt.leader)} presenta una moción de censura y la gana con ${alt.yes} votos. Sales de La Moncloa.` };
-          addNews(st, 'bad', 'El Gobierno cae en una moción de censura', st.gameOver.text);
+          st.gameOver = { reason: 'censure', title: L('Moción de censura', 'Vote of no confidence'), text: L(`${partyName(S, alt.leader)} presenta una moción de censura y la gana con ${alt.yes} votos. Sales de La Moncloa.`, `${partyName(S, alt.leader)} tables a motion of no confidence and wins it with ${alt.yes} votes. You leave La Moncloa.`) };
+          addNews(st, 'bad', L('El Gobierno cae en una moción de censura', 'The government falls in a vote of no confidence'), st.gameOver.text);
         } else if (inv.no >= S.majority && !st.censureWarned) {
           st.censureWarned = true;
-          addNews(st, 'bad', 'La oposición tantea una moción de censura', `Los partidos contrarios a tu gobierno suman ${inv.no} escaños: bastan para derribarte si se ponen de acuerdo en un candidato.`);
+          addNews(st, 'bad', L('La oposición tantea una moción de censura', 'The opposition sounds out a no-confidence vote'), L(`Los partidos contrarios a tu gobierno suman ${inv.no} escaños: bastan para derribarte si se ponen de acuerdo en un candidato.`, `The parties against your government hold ${inv.no} seats: enough to bring you down if they agree on a candidate.`));
         }
       } else st.censureWarned = false;
     }
@@ -868,7 +876,7 @@
   }
 
   function partyName(S, id) {
-    if (id === 'player') return 'Tu partido';
+    if (id === 'player') return L('Tu partido', 'Your party');
     const p = S.parties.find((x) => x.id === id);
     return p ? p.name : id;
   }
@@ -940,7 +948,7 @@
     if (!e) return;
     const c = e.choices[idx];
     applyEventFx(st, S, Object.assign({ turns: c.turns || 6 }, c, { id: e.id }));
-    addNews(st, 'event', e.title, `${e.text} Decisión: ${c.label}.`);
+    addNews(st, 'event', e.title, `${e.text} ${L('Decisión', 'Decision')}: ${c.label}.`);
     st.pendingDilemma = null;
     // refresh polls so the UI reflects the choice
     const v = runVote(st, S);
@@ -978,23 +986,23 @@
       st.nextElectionTurn = st.turn + S.termLength;
       st.fatigue *= 0.6;
       st.capital += 10;
-      addNews(st, 'good', `${st.player.name} gana: ${res.seats.player} escaños`, `Investidura aprobada en ${inv.round === 1 ? 'primera votación por mayoría absoluta' : 'segunda votación por mayoría simple'} (${inv.yes} sí, ${inv.no} no, ${inv.abstain} abstenciones).`);
+      addNews(st, 'good', L(`${st.player.name} gana: ${res.seats.player} escaños`, `${st.player.name} wins: ${res.seats.player} seats`), L(`Investidura aprobada en ${inv.round === 1 ? 'primera votación por mayoría absoluta' : 'segunda votación por mayoría simple'} (${inv.yes} sí, ${inv.no} no, ${inv.abstain} abstenciones).`, `Investiture passed ${inv.round === 1 ? 'in the first vote by absolute majority' : 'in the second vote by simple majority'} (${inv.yes} yes, ${inv.no} no, ${inv.abstain} abstentions).`));
       result.outcome = 'won';
     } else {
       const alt = alternativeGovernment(st, S, res.seats);
       if (alt.success) {
-        st.gameOver = { reason: 'election', title: 'Derrota en las urnas', text: `${partyName(S, alt.leader)} forma gobierno con ${alt.yes} escaños. Tu etapa en La Moncloa ha terminado.` };
+        st.gameOver = { reason: 'election', title: L('Derrota en las urnas', 'Defeated at the polls'), text: L(`${partyName(S, alt.leader)} forma gobierno con ${alt.yes} escaños. Tu etapa en La Moncloa ha terminado.`, `${partyName(S, alt.leader)} forms a government with ${alt.yes} seats. Your time in La Moncloa is over.`) };
         result.outcome = 'lost';
-        addNews(st, 'bad', 'Elecciones perdidas', st.gameOver.text);
+        addNews(st, 'bad', L('Elecciones perdidas', 'Election lost'), st.gameOver.text);
       } else if (!st.repeatElection) {
         st.repeatElection = true;
         st.nextElectionTurn = st.turn + 2;
         result.outcome = 'hung';
-        addNews(st, 'bad', 'Bloqueo: repetición electoral', `Tu investidura fracasa (${inv.yes} sí frente a ${inv.no} no) y no hay mayoría alternativa. Sigues en funciones; España vuelve a votar en seis meses.`);
+        addNews(st, 'bad', L('Bloqueo: repetición electoral', 'Deadlock: a repeat election'), L(`Tu investidura fracasa (${inv.yes} sí frente a ${inv.no} no) y no hay mayoría alternativa. Sigues en funciones; España vuelve a votar en seis meses.`, `Your investiture fails (${inv.yes} yes against ${inv.no} no) and there is no alternative majority. You stay on as caretaker; Spain votes again in six months.`));
       } else {
-        st.gameOver = { reason: 'deadlock', title: 'Bloqueo', text: 'Segunda investidura fallida. Tu partido te sustituye por otro candidato para desbloquear la situación.' };
+        st.gameOver = { reason: 'deadlock', title: L('Bloqueo', 'Deadlock'), text: L('Segunda investidura fallida. Tu partido te sustituye por otro candidato para desbloquear la situación.', 'A second failed investiture. Your party replaces you with another candidate to break the deadlock.') };
         result.outcome = 'lost';
-        addNews(st, 'bad', 'Relevado tras dos investiduras fallidas', st.gameOver.text);
+        addNews(st, 'bad', L('Relevado tras dos investiduras fallidas', 'Replaced after two failed investitures'), st.gameOver.text);
       }
     }
     if (result.outcome === 'won') {
@@ -1017,18 +1025,19 @@
   function winRewards(st, S, report, result) {
     (st.goals || []).forEach((g) => { if (g.win && !(st.goalsDone || {})[g.id]) completeGoal(st, report, g); });
     const maj = result.seats.player >= S.majority;
-    award(st, report, 'win-' + st.turn, maj ? 'Mayoría absoluta' : 'Reelegido', maj ? `${st.player.name} logra ${result.seats.player} escaños y gobernará en solitario.` : `${st.player.name} logra ${result.seats.player} escaños y sigue en La Moncloa.`, maj ? 40 : 25, 0, 'win');
+    award(st, report, 'win-' + st.turn, maj ? L('Mayoría absoluta', 'Absolute majority') : L('Reelegido', 'Re-elected'), maj ? L(`${st.player.name} logra ${result.seats.player} escaños y gobernará en solitario.`, `${st.player.name} wins ${result.seats.player} seats and will govern alone.`) : L(`${st.player.name} logra ${result.seats.player} escaños y sigue en La Moncloa.`, `${st.player.name} wins ${result.seats.player} seats and stays in La Moncloa.`), maj ? 40 : 25, 0, 'win');
   }
 
   // ── Election campaign & promises ────────────────────────────
   function promiseCheck(st, S, p) {
     const c = { deficit: st.lastBudget.deficit / st.gdp };
     if (p.type === 'sim') { const v = st.sims[p.sim]; return { met: p.below != null ? v < p.below : v > p.above, now: S.sims[p.sim].fmt(v), target: S.sims[p.sim].fmt(p.below != null ? p.below : p.above) }; }
-    if (p.type === 'deficit') return { met: c.deficit < p.below, now: (c.deficit * 100).toFixed(1) + '%', target: (p.below * 100).toFixed(1) + '%' };
+    if (p.type === 'deficit') return { met: c.deficit < p.below, now: fmtPct(c.deficit), target: fmtPct(p.below) };
     if (p.type === 'policies') {
       const met = p.demands.every((d) => demandMet(st, d));
       const pol = model(S).policyById[p.demands[0][0]];
-      return { met, now: st.policies[pol.id].active ? levelLabel(pol, st.policies[pol.id].v) : 'Not in force', target: p.demands[0][2] === 'off' ? 'Not in force' : levelLabel(pol, p.demands[0][1]) };
+      const off = L('No vigente', 'Not in force');
+      return { met, now: st.policies[pol.id].active ? levelLabel(pol, st.policies[pol.id].v) : off, target: p.demands[0][2] === 'off' ? off : (p.demands[0][2] === 'max' ? '≤ ' : '') + levelLabel(pol, p.demands[0][1]) };
     }
     return { met: false };
   }
@@ -1042,7 +1051,7 @@
     // The term is ending: settle the promises made last time
     (st.promises || []).forEach((p) => {
       if (p.status !== 'open') return;
-      if (p.keep) keepPromise(st, S, p, report); else breakPromise(st, S, p, report, 'No la cumpliste antes del final de la legislatura.');
+      if (p.keep) keepPromise(st, S, p, report); else breakPromise(st, S, p, report, L('No la cumpliste antes del final de la legislatura.', 'You did not keep it before the end of the term.'));
     });
   }
   function launchCampaign(st, S, plan) {
@@ -1053,35 +1062,39 @@
     chosen.forEach((p) => parseFx(p.groups).forEach((f) => st.modifiers.push({ t: f.t, a: f.a * cred, turns: left + 4, left: left + 4, src: 'campaign', label: p.title })));
     st.campaign = { turn: st.turn, promises: chosen, credibility: cred };
     st.pendingCampaign = false;
-    addNews(st, 'info', 'Arranca la campaña', chosen.length ? `${st.player.name} promete: ${chosen.map((p) => p.title.charAt(0).toLowerCase() + p.title.slice(1)).join('; ')}.` : `${st.player.name} se presenta con su gestión.`);
+    addNews(st, 'info', L('Arranca la campaña', 'The campaign begins'), chosen.length ? L(`${st.player.name} promete: `, `${st.player.name} promises: `) + `${chosen.map((p) => p.title.charAt(0).toLowerCase() + p.title.slice(1)).join('; ')}.` : L(`${st.player.name} se presenta con su gestión.`, `${st.player.name} runs on its record.`));
     return st.campaign;
   }
+  // A promise's weight: a long manifesto spreads voters' attention across many pledges (default 1)
+  const promiseTitle = (p) => (p.titleL && p.titleL[G.LANG]) || p.title;
   function keepPromise(st, S, p, report) {
+    const w = p.weight || 1;
     p.status = 'kept'; p.settledTurn = st.turn;
-    parseFx(p.groups).forEach((f) => { if (f.a > 0) st.modifiers.push({ t: f.t, a: f.a * 0.6, turns: 6, left: 6, src: 'promise', label: p.title }); });
-    award(st, report, 'promise-' + p.id + '-' + st.turn, 'Promesa cumplida: ' + p.title, 'Los votantes lo tienen en cuenta.', 15, 4, 'goal');
+    parseFx(p.groups).forEach((f) => { if (f.a > 0) st.modifiers.push({ t: f.t, a: f.a * 0.6 * w, turns: 6, left: 6, src: 'promise', label: promiseTitle(p) }); });
+    award(st, report, 'promise-' + p.id + '-' + st.turn, L('Promesa cumplida: ', 'Promise kept: ') + promiseTitle(p), L('Los votantes lo tienen en cuenta.', 'Voters take note.'), Math.max(5, Math.round(15 * w)), Math.max(1, Math.round(4 * w)), 'goal');
   }
   function breakPromise(st, S, p, report, why) {
+    const w = p.weight || 1;
     p.status = 'broken'; p.settledTurn = st.turn;
-    st.brokenPromises = (st.brokenPromises || 0) + 1;
-    parseFx(p.groups).forEach((f) => { if (f.a > 0) st.modifiers.push({ t: f.t, a: -f.a * 1.5, turns: 10, left: 10, src: 'promise', label: 'Incumplida: ' + p.title }); });
-    st.fatigue += 0.03;
-    award(st, report, 'broken-' + p.id + '-' + st.turn, 'Promesa incumplida: ' + p.title, why, -10, 0, 'broken');
+    st.brokenPromises = (st.brokenPromises || 0) + w;
+    parseFx(p.groups).forEach((f) => { if (f.a > 0) st.modifiers.push({ t: f.t, a: -f.a * 1.5 * w, turns: 10, left: 10, src: 'promise', label: L('Incumplida: ', 'Broken: ') + promiseTitle(p) }); });
+    st.fatigue += 0.03 * w;
+    award(st, report, 'broken-' + p.id + '-' + st.turn, L('Promesa incumplida: ', 'Promise broken: ') + promiseTitle(p), why, Math.min(-4, Math.round(-10 * w)), 0, 'broken');
   }
   function checkPromisesAndPacts(st, S, report) {
     (st.promises || []).forEach((p) => {
       if (p.status !== 'open') return;
       const met = promiseCheck(st, S, p).met;
-      if (p.keep && !met) breakPromise(st, S, p, report, 'Has faltado a tu palabra.');
+      if (p.keep && !met) breakPromise(st, S, p, report, L('Has faltado a tu palabra.', 'You went back on your word.'));
       else if (!p.keep && met) keepPromise(st, S, p, report);
     });
   }
 
   function callSnapElection(st, S) {
-    if (st.turn - st.lastElectionTurn < 4) return { ok: false, reason: 'Debe pasar al menos un año desde las últimas elecciones.' };
+    if (st.turn - st.lastElectionTurn < 4) return { ok: false, reason: L('Debe pasar al menos un año desde las últimas elecciones.', 'At least a year must pass since the last election.') };
     st.nextElectionTurn = st.turn + 1;
     if (!st.campaign) openCampaign(st, S, { achievements: [] });
-    addNews(st, 'info', 'Elecciones anticipadas', `${st.player.leader} disuelve las Cortes Generales. España vota el próximo trimestre.`);
+    addNews(st, 'info', L('Elecciones anticipadas', 'Snap election'), L(`${st.player.leader} disuelve las Cortes Generales. España vota el próximo trimestre.`, `${st.player.leader} dissolves the Cortes. Spain votes next quarter.`));
     return { ok: true };
   }
 
@@ -1107,19 +1120,19 @@
   }
   function goalStatus(st, S, g) {
     const c = achievementCtx(st, S);
-    if (g.win) return { done: !!(st.goalsDone || {})[g.id], now: st.electionsWon ? 'Won' : 'Not yet', target: 'Win' };
+    if (g.win) return { done: !!(st.goalsDone || {})[g.id], now: st.electionsWon ? L('Ganadas', 'Won') : L('Todavía no', 'Not yet'), target: L('Ganar', 'Win') };
     if (g.sim) {
       const v = st.sims[g.sim], f = S.sims[g.sim].fmt;
       return { done: g.below != null ? v < g.below : v > g.above, now: f(v), target: f(g.below != null ? g.below : g.above), progress: g.below != null ? clamp((S.sims[g.sim].init - v) / Math.max(1e-6, S.sims[g.sim].init - g.below)) : clamp((v - S.sims[g.sim].init) / Math.max(1e-6, g.above - S.sims[g.sim].init)) };
     }
-    if (g.deficitBelow != null) return { done: c.deficit < g.deficitBelow, now: (c.deficit * 100).toFixed(1) + '%', target: (g.deficitBelow * 100).toFixed(0) + '%' };
-    if (g.debtBelow != null) return { done: c.debt < g.debtBelow, now: (c.debt * 100).toFixed(0) + '%', target: (g.debtBelow * 100).toFixed(0) + '%' };
-    if (g.approvalAbove != null) return { done: c.approval > g.approvalAbove, now: (c.approval * 100).toFixed(0) + '%', target: (g.approvalAbove * 100).toFixed(0) + '%' };
+    if (g.deficitBelow != null) return { done: c.deficit < g.deficitBelow, now: fmtPct(c.deficit), target: fmtPct(g.deficitBelow, 0) };
+    if (g.debtBelow != null) return { done: c.debt < g.debtBelow, now: fmtPct(c.debt, 0), target: fmtPct(g.debtBelow, 0) };
+    if (g.approvalAbove != null) return { done: c.approval > g.approvalAbove, now: fmtPct(c.approval, 0), target: fmtPct(g.approvalAbove, 0) };
     return { done: false };
   }
   function completeGoal(st, report, g) {
     st.goalsDone[g.id] = { turn: st.turn, year: st.year, quarter: st.quarter };
-    award(st, report, 'goal-' + g.id, 'Objetivo cumplido: ' + g.title, 'Cumples uno de los compromisos de tu mandato.', 20, 8, 'goal');
+    award(st, report, 'goal-' + g.id, L('Objetivo cumplido: ', 'Goal achieved: ') + g.title, L('Cumples uno de los compromisos de tu mandato.', 'You deliver one of the commitments of your term.'), 20, 8, 'goal');
   }
   function checkAchievements(st, S, report) {
     const M = model(S);
@@ -1127,7 +1140,7 @@
     // Crises resolved and good times arriving
     report.situations.forEach(({ id, on }) => {
       const sit = M.situationById[id];
-      if (sit.bad && !on) award(st, report, `sit-${id}-${st.turn}`, `Fin de la crisis: ${sit.name}`, 'Una crisis menos.', 10, 3, 'crisis');
+      if (sit.bad && !on) award(st, report, `sit-${id}-${st.turn}`, L(`Fin de la crisis: ${sit.name}`, `Crisis over: ${sit.name}`), L('Una crisis menos.', 'One crisis fewer.'), 10, 3, 'crisis');
       if (!sit.bad && on) award(st, report, `sit-${id}-${st.turn}`, sit.name, sit.desc, 8, 2, 'good');
     });
     // Voter groups won over
@@ -1137,12 +1150,12 @@
       if (S.groups[g].hidden || gs[g].size < 0.02) return;
       if (!st.groupsWon[g] && gs[g].player >= GROUP_WON) {
         st.groupsWon[g] = true;
-        award(st, report, `grp-${g}-${st.turn}`, `${S.groups[g].name}: ahora te apoyan`, `El ${Math.round(gs[g].player * 100)} % piensa votarte.`, 5, 2, 'group');
+        award(st, report, `grp-${g}-${st.turn}`, L(`${S.groups[g].name}: ahora te apoyan`, `${S.groups[g].name} now back you`), L(`El ${Math.round(gs[g].player * 100)} % piensa votarte.`, `${Math.round(gs[g].player * 100)}% plan to vote for you.`), 5, 2, 'group');
       } else if (st.groupsWon[g] && gs[g].player < GROUP_LOST) st.groupsWon[g] = false;
     });
     // Leading the polls
     const lead = isLeading(st.lastVote.shares);
-    if (lead && !st.leading) award(st, report, 'lead-' + st.turn, 'Primeros en las encuestas', `${st.player.name} es el partido más votado en los sondeos, con un ${(st.lastVote.shares.player * 100).toFixed(1).replace('.', ',')} %.`, 8, 2, 'polls');
+    if (lead && !st.leading) award(st, report, 'lead-' + st.turn, L('Primeros en las encuestas', 'Leading the polls'), L(`${st.player.name} es el partido más votado en los sondeos, con un ${fmtPct(st.lastVote.shares.player)}.`, `${st.player.name} leads the polls with ${fmtPct(st.lastVote.shares.player)}.`), 8, 2, 'polls');
     st.leading = lead;
     // Milestones
     const c = achievementCtx(st, S);
@@ -1157,16 +1170,16 @@
     if (!m0) return { total: 0, items: [] };
     const total = Math.log(mac.avgWage / m0.avgWage) * 100;
     const items = [];
-    items.push({ kind: 'sim', id: 'inflation', name: 'Inflación', c: Math.log(st.priceLevel || 1) * 100 });
+    items.push({ kind: 'sim', id: 'inflation', name: S.sims.inflation.name, c: Math.log(st.priceLevel || 1) * 100 });
     const share = {};
     labourShareDrivers(st, S).forEach((d) => (share[d.id] = Object.assign({}, d, { c: (d.contribution / mp.labourShare) * 100 })));
     const u = st.sims.unemployment * 0.3, u0 = S.sims.unemployment.init * 0.3;
-    share.unemployment = share.unemployment || { id: 'unemployment', kind: 'sim', name: 'Paro', c: 0 };
+    share.unemployment = share.unemployment || { id: 'unemployment', kind: 'sim', name: S.sims.unemployment.name, c: 0 };
     share.unemployment.c += -Math.log((1 - u) / (1 - u0)) * 100;
     Object.values(share).forEach((d) => items.push({ kind: d.kind, id: d.id, name: d.name, c: d.c }));
-    items.push({ kind: 'sim', id: 'immigration', name: 'Población activa (inmigración y jubilaciones)', c: -Math.log(mac.labourForce / m0.labourForce) * 100 });
+    items.push({ kind: 'sim', id: 'immigration', name: L('Población activa (inmigración y jubilaciones)', 'Labour force (immigration and retirements)'), c: -Math.log(mac.labourForce / m0.labourForce) * 100 });
     const known = items.reduce((a, x) => a + x.c, 0);
-    items.unshift({ kind: 'sim', id: 'growth', name: 'Crecimiento económico', c: total - known });
+    items.unshift({ kind: 'sim', id: 'growth', name: S.sims.growth.name, c: total - known });
     return { total, items: items.sort((a, b) => Math.abs(b.c) - Math.abs(a.c)) };
   }
 
@@ -1208,11 +1221,11 @@
     new Set(Object.keys(mNow).concat(Object.keys(mThen))).forEach((id) => {
       const d = (mNow[id] || 0) - (mThen[id] || 0);
       const e = M.eventById[id];
-      if (Math.abs(d) > 1e-4) out.push({ kind: 'event', id, name: e ? e.title : id === 'campaign' ? 'Promesas de campaña' : id === 'promise' ? 'Promesas cumplidas o rotas' : id, delta: d });
+      if (Math.abs(d) > 1e-4) out.push({ kind: 'event', id, name: e ? e.title : id === 'campaign' ? L('Promesas de campaña', 'Campaign promises') : id === 'promise' ? L('Promesas cumplidas o rotas', 'Promises kept or broken') : id, delta: d });
     });
     if (S.groups[target] && snap.base && snap.base[target] != null) {
       const d = st.base[target] - snap.base[target];
-      if (Math.abs(d) > 1e-4) out.push({ kind: 'adaptation', id: target, name: d < 0 ? 'Los votantes se acostumbran a lo bueno' : 'Los votantes perdonan y olvidan', delta: d });
+      if (Math.abs(d) > 1e-4) out.push({ kind: 'adaptation', id: target, name: d < 0 ? L('Los votantes se acostumbran a lo bueno', 'Voters get used to good times') : L('Los votantes perdonan y olvidan', 'Voters forgive and forget'), delta: d });
     }
     return out.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
   }

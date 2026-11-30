@@ -570,3 +570,7 @@ body:has(#modal-root .modal-wrap) #toasts { bottom: auto; top: 16px; }
 .menu-link + .menu-link { border-top: 0; }
 .menu-link:hover { background: var(--surface-2); }
 .map-credit { font-size: 11px; color: var(--ink-3); margin-top: 6px; }
+
+/* Selector de idioma */
+.lang-seg { display: inline-flex; margin-bottom: 14px; }
+.lang-seg button { flex: 0 0 auto; padding: 4px 12px; }

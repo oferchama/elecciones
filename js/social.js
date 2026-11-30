@@ -7,6 +7,9 @@
  */
 (function (G) {
   'use strict';
+  const L = G.L || ((es) => es);
+  // En inglés, los textos vienen de social-en.js (mismas claves)
+  const X = (G.LANG === 'en' && G.SOCIAL_EN) || {};
 
   // ── Azar propio, para no tocar el de la simulación ──────────
   function mulberry32(a) {
@@ -18,11 +21,13 @@
     };
   }
   const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
-  const fmtPct = (x) => (x * 100).toFixed(1).replace('.', ',') + ' %';
+  const fmtPct = (x) => (G.I18N ? G.I18N.num(x * 100, 1) + G.I18N.pctSign : (x * 100).toFixed(1).replace('.', ',') + ' %');
+  // ¿El jugador ha puesto nombre a su presidente?
+  const named = (l) => !!l && !['El presidente', 'The Prime Minister'].includes(l);
 
   // ── Ciudadanos que vuelven a aparecer ───────────────────────
   // Uno o dos por grupo de votantes, cada uno con su manera de hablar.
-  const CAST = {
+  const CAST = X.CAST || {
     pensioners: [
       { name: 'Encarna Molina', handle: 'laencarna_', bio: 'Jubilada. Cuatro nietos. Me leo la prensa entera cada mañana.' },
       { name: 'Paco Herrero', handle: 'pacoherrero_jub', bio: 'Jubilado ferroviario. Petanca y opiniones.' },
@@ -52,7 +57,7 @@
     tourismWorkers: [{ name: 'Kevin Ramos', handle: 'kevin_camarero', bio: 'Camarero en la costa. Temporada alta todo el año.' }],
     bullfighting: [{ name: 'Rafael Romero', handle: 'rafa_tendido7', bio: 'Aficionado. Tendido 7 de corazón.' }],
   };
-  const EXTRAS = {
+  const EXTRAS = X.EXTRAS || {
     cunado: { name: 'Luismi', handle: 'elcunadoquelosabe', bio: 'Opinador profesional. Lo vi venir.' },
     abuela: { name: 'Tía Puri', handle: 'tiapuri_opina', bio: 'Tengo 81 años y redes sociales. Tiemblen.' },
     teacher: { name: 'Profe Javi', handle: 'profejavi_', bio: 'Profe de instituto. Corrijo exámenes y tuits.' },
@@ -62,8 +67,12 @@
   };
 
   // ── Políticos (inventados) ──────────────────────────────────
-  const POLS = {
+  const POLS = X.POLS || {
     UC: { name: 'Mercedes Arranz', handle: 'MercedesArranz', bio: 'Líder de Unión Conservadora.' },
+    PSD: { name: 'Álvaro Medina', handle: 'AlvaroMedinaPSD', bio: 'Secretario general del Partido Socialdemócrata.' },
+    UFN: { name: 'Fermín Goñi', handle: 'ferminfgoni', bio: 'Unión Foral Navarra. Navarra, foral y española.' },
+    AeP: { name: 'Rocío Montero', handle: 'rociomontero_aep', bio: 'Andalucía en Pie. Desde el sur, sin pedir permiso.' },
+    CV: { name: 'Joan Ferrer', handle: 'joanferrer_cv', bio: 'Coalició Valenciana al Congrés.' },
     VP: { name: 'Gonzalo Valdivieso', handle: 'GValdivieso', bio: 'Presidente de Voz Patriótica. 🇪🇸' },
     IP: { name: 'Lucía Ferrándiz', handle: 'luciaferrandiz', bio: 'Portavoz de Izquierda Plural.' },
     CC: { name: 'Borja Salinas', handle: 'borjasalinas', bio: 'Centro Cívico. Ni rojos ni azules.' },
@@ -75,7 +84,14 @@
     UCan: { name: 'Dácil Hernández', handle: 'dacilhernandez', bio: 'Unión Canaria.' },
   };
   // Tono de cada partido al reaccionar a un cambio de política
-  const PARTY_VOICE = {
+  const PARTY_VOICE = X.PARTY_VOICE || {
+    PSD: {
+      no: ['Lo de {pol} es un retroceso de décadas. {pres} gobierna al dictado de la ultraderecha.',
+        'Hoy {pres} ha decidido {verb} {pol}. Lo pagarán los de siempre: trabajadores, jóvenes y pensionistas.',
+        'Con lo de {pol}, el Gobierno de {pres} deja claro para quién gobierna. Nosotros estaremos enfrente.'],
+      yes: ['Lo de {pol} lo empezamos nosotros. Bienvenido sea que {pres} no lo haya tumbado.',
+        'Apoyamos lo de {pol}. Ojalá fuera la norma y no la excepción en este Gobierno.'],
+    },
     UC: {
       no: ['Otra ocurrencia del Gobierno de {pres}: {pol}. España necesita un Gobierno serio, no un experimento permanente.',
         'Lo de {pol} lo van a pagar las familias. Lo decimos hoy para que nadie diga mañana que no avisamos.',
@@ -104,16 +120,16 @@
         'Lo de {pol} va en la buena dirección. Nadie lo va a reconocer, así que lo hago yo.'],
     },
   };
-  const REGIONAL_VOICE = {
+  const REGIONAL_VOICE = X.REGIONAL_VOICE || {
     no: ['Desde {region} miramos lo de {pol} con mucha preocupación. Tomamos nota para la próxima votación.',
       'Lo de {pol} vuelve a demostrar que en Madrid no entienden nada. Nuestros votos tienen un precio y no es este.'],
     yes: ['Lo de {pol} es fruto de nuestro trabajo en el Congreso. Ni las gracias, pero bueno.',
       'Un paso adelante con {pol}. Lo hemos arrancado nosotros, que quede claro.'],
   };
-  const PARTY_REGION = { EC: 'Cataluña', CL: 'Cataluña', PV: 'Euskadi', EA: 'Euskal Herria', BG: 'Galicia', UCan: 'Canarias' };
+  const PARTY_REGION = X.PARTY_REGION || { EC: 'Cataluña', CL: 'Cataluña', PV: 'Euskadi', EA: 'Euskal Herria', BG: 'Galicia', UCan: 'Canarias', UFN: 'Navarra', AeP: 'Andalucía', CV: 'el País Valencià' };
 
   // ── Medios (inventados) ─────────────────────────────────────
-  const MEDIA = {
+  const MEDIA = X.MEDIA || {
     diario: { name: 'El Diario Nacional', handle: 'diarionacional', bio: 'Información desde 1978.', media: true },
     cronica: { name: 'Crónica Exprés', handle: 'cronicaexpres', bio: 'Lo que nadie te cuenta. Hasta ahora.', media: true },
     trinchera: { name: 'La Trinchera Digital', handle: 'latrinchera_', bio: 'Periodismo sin complejos.', media: true },
@@ -127,7 +143,26 @@
 
   // ── Reacciones a cambios concretos de política ──────────────
   // [quién, texto]; quién = grupo de votantes, extra o medio
-  const POLICY = {
+  const POLICY = X.POLICY || {
+    housingPlan: {
+      up: [['youth', 'Plan de vivienda: 250.000 pisos al año, dicen. Yo con que me toque uno me conformo. Bueno, y con poder pagarlo.'],
+        ['economista', 'Un millón de viviendas en cuatro años. Hilo sobre cuántas grúas hacen falta para eso 🧵 (spoiler: todas)']],
+      down: [['tenants', 'Recortan el plan de vivienda. El millón de pisos se queda en maqueta.']],
+    },
+    squatting: { up: [['pensioners', 'Por fin una ley contra los okupas. Mi vecina tenía miedo de irse al pueblo en verano.'], ['secular', 'Ley antiokupación. Hay muchísimos más pisos vacíos que okupados, pero el titular es el titular.']] },
+    remigration: {
+      up: [['immigrants', 'Remigración, lo llaman. Llevo diez años cotizando aquí. ¿Adónde me van a «remigrar»?'], ['patriots', 'Por fin. Quien viene a delinquir, a su casa. Ni un paso atrás. 🇪🇸']],
+      down: [['patriots', 'Frenan las expulsiones. Prometieron mano dura y nos dan mano blanda.']],
+    },
+    nationalPreference: { up: [['immigrants', 'Prioridad nacional. Pago los mismos impuestos que mi vecino, pero en la lista de espera voy detrás. Muy europeo todo.'], ['patriots', 'Los españoles, primero. Así de simple.']] },
+    zeroQuota: { up: [['selfEmployed', 'Cuota cero para empezar. Si me lo dicen hace cinco años, igual no cierro la persiana dos veces.']] },
+    unionSubsidies: { down: [['workers', 'Recortan a los sindicatos. Ya veremos quién negocia mi convenio la próxima vez.'], ['patriots', 'Se acabaron las mariscadas sindicales con dinero público.']] },
+    publicAgencies: { down: [['selfEmployed', 'Cierran chiringuitos. Ya era hora: yo pago la cuota y ellos tenían asesores de asesores.'], ['publicSector', 'Recortan organismos. Lo que nadie cuenta es quién va a hacer ahora ese trabajo.']] },
+    repeatOffenders: { up: [['pensioners', 'Cárcel para los multirreincidentes. Al que me robó el bolso tres veces ya lo conocía todo el barrio.']] },
+    parentalPin: { up: [['catholics', 'Pin parental. A mis hijos los educo yo, gracias.'], ['teacher', 'Pin parental. Para explicar cómo se reproducen las plantas ya necesito tres autorizaciones.']] },
+    burkaBan: { up: [['patriots', 'Prohibido el burka. En España se va a cara descubierta.'], ['feminists', 'Prohibir el burka multando a las mujeres que lo llevan. Curiosa forma de liberarlas.']] },
+    judicialReform: { up: [['cunado', 'Que los jueces elijan a los jueces. Yo propongo que los cuñados elijan a los cuñados.']] },
+    originHiring: { up: [['farmers', 'Contratación en origen. Por fin podré planificar la campaña de la fresa sin rezar.']] },
     incomeTax: {
       up: [['wealthy', 'Me acaban de subir el IRPF. Voy a hacer lo que hace todo el mundo en mi situación: quejarme en redes y seguir igual.'],
         ['selfEmployed', 'Sube el IRPF. Mi gestor me ha llamado solo para decirme «lo siento». Ni hola.']],
@@ -241,6 +276,7 @@
     regularisation: {
       up: [['immigrants', 'Regularización. Mi primo lleva cinco años trabajando en negro en el campo. Mañana, por fin, tendrá papeles. 🙏'],
         ['patriots', 'Regularización masiva. Efecto llamada de manual. Luego vendrán los lloros.']],
+      down: [['immigrants', 'Paran la regularización. Mi primo vuelve a ser invisible. Otra vez.']],
     },
     cannabis: {
       up: [['cunado', 'Legalizan el cannabis. Yo no fumo, pero conozco a un amigo de un amigo que está muy contento.'],
@@ -319,7 +355,7 @@
         ['farmers', 'Ley de bienestar animal. Ahora que me la explique alguien que haya visto una vaca en persona.']],
     },
     euthanasia: { up: [['catholics', 'Ley de eutanasia. Hoy rezo un poco más que de costumbre.'], ['secular', 'Ley de eutanasia. Morir con dignidad es un derecho. Gracias a las familias que lo pelearon.']] },
-    memoryLaw: { up: [['patriots', 'Otra ley de memoria. Ellos a remover el pasado y los demás a pagar la luz.']] },
+    memoryLaw: { up: [['patriots', 'Otra ley de memoria. Ellos a remover el pasado y los demás a pagar la luz.']], down: [['secular', 'Derogan la ley de memoria. Las cunetas siguen ahí, aunque ya no salgan en el Boletín.']] },
     civilService: {
       up: [['publicSector', 'Más plazas de empleo público. Mi academia de oposiciones ha triplicado alumnos. Viva el pupitre.']],
       down: [['publicSector', 'Recortan el empleo público. Seremos menos para hacer lo mismo. Pero luego, la culpa de la cola, del funcionario.']],
@@ -348,14 +384,14 @@
   };
 
   // Reacción genérica de un grupo afectado por un cambio
-  const GEN_HAPPY = [
+  const GEN_HAPPY = X.GEN_HAPPY || [
     '{pol}: «{lvl}». No sé de quién ha sido la idea, pero que le suban el sueldo.',
     'Hoy, por una vez, abro las noticias y no me enfado. {pol}. Lo dejo aquí.',
     'Lo de {pol} es lo primero en mucho tiempo pensado para gente como yo. Apuntado.',
     'Llevaba años pidiendo esto. {pol}. Ahora, a ver si de verdad llega.',
     'Mira, {pres}, no te voté, pero lo de {pol} te lo reconozco. Una y no más.',
   ];
-  const GEN_ANGRY = [
+  const GEN_ANGRY = X.GEN_ANGRY || [
     '{pol}: «{lvl}». ¿Alguien del Gobierno ha hablado alguna vez con gente como yo? Pregunto.',
     'Lo de {pol} es la gota que colma el vaso. Que no cuenten conmigo en las próximas.',
     'Me acabo de enterar de lo de {pol} y he tenido que salir a dar una vuelta a la manzana.',
@@ -364,7 +400,7 @@
   ];
 
   // ── Ánimo de cada grupo (sin un cambio concreto detrás) ─────
-  const MOOD = {
+  const MOOD = X.MOOD || {
     pensioners: {
       happy: ['Hoy he ido al banco y no he salido de mal humor. Algo está cambiando en este país.',
         'Mis amigas del centro de mayores dicen que {pres} es muy majo. Yo no lo diría tanto, pero tampoco lo voy a negar.'],
@@ -470,7 +506,16 @@
   };
 
   // ── Sucesos ────────────────────────────────────────────────
-  const EVENTS = {
+  const EVENTS = X.EVENTS || {
+    harvestShortage: [['farmers', 'Tengo la fresa en la mata y no hay quien la coja. Que vengan a recogerla los que pedían expulsiones.'],
+      ['economista', 'Sin temporeros no hay cosecha. Hilo sobre lo que va a pasar con el precio de la fruta 🧵']],
+    euInfringement: [['trinchera', 'Bruselas contra España: ahora resulta que defender a los españoles es ilegal.'],
+      ['economista', 'Expediente de Bruselas. Hilo sobre cuánto dinero europeo está en juego 🧵']],
+    coalitionCrisis: [['nocturno', 'El Consejo de Ministros se celebrará a partir de ahora con mediador y terapeuta de pareja.'],
+      ['patriots', 'O se cumple lo pactado o fuera. Para eso no les votamos.']],
+    deportationStandoff: [['immigrants', 'Mi vecino lleva tres meses en un centro de internamiento esperando un avión que nadie quiere recibir.'],
+      ['trinchera', 'Los países de origen se niegan a recibir a sus delincuentes. ¿Y ahora qué?']],
+    firstStone: [['youth', 'He visto las grúas del barrio nuevo. Me he apuntado al sorteo. Tres veces, por si acaso.']],
     wildfires: [['meteo', '🔥 Aviso rojo por calor extremo. Hidratación, sombra y nada de barbacoas. Sí, Paco, tú también.'],
       ['rural', 'El fuego se ve desde mi ventana. Los vecinos estamos todos en la plaza con cubos y mangueras. Que no nos olviden cuando se apague.']],
     dana: [['meteo', 'Nuestros pensamientos están con las zonas afectadas por la DANA. Por favor, no crucéis zonas inundadas. Ningún coche vale una vida.'],
@@ -524,7 +569,7 @@
   };
 
   // ── Situaciones ────────────────────────────────────────────
-  const SITS = {
+  const SITS = X.SITS || {
     housingCrisis: {
       on: [['tenants', 'Ya es oficial: emergencia habitacional. Yo lo sabía desde que mi piso compartido empezó a tener lista de espera.']],
       during: [['youth', 'He ido a ver una habitación: 600 euros, sin ventana, «con mucho encanto». El encanto era una planta de plástico.'],
@@ -604,7 +649,7 @@
   };
 
   // ── Indicadores que se mueven ──────────────────────────────
-  const SIMS = {
+  const SIMS = X.SIMS || {
     unemployment: { up: [['unemployed', 'Sube el paro. Ya me conocen en la oficina de empleo por mi nombre de pila.']], down: [['workers', 'Baja el paro. En la fábrica han entrado cinco chavales nuevos. Se nota el ambiente.']] },
     inflation: { up: [['lowIncome', 'He ido al súper con 50 euros y he vuelto con una bolsa. Una. Y no pesaba.'], ['abuela', 'Una docena de huevos al precio que estaba antes la docena de jamón. Lo que me queda por ver.']],
       down: [['parents', 'El carro de la compra me ha salido un poco más barato. No mucho, pero lo he notado. ¿Estoy soñando?']] },
@@ -626,7 +671,7 @@
   };
 
   // ── Tendencias de fondo, en palabras de la calle ────────────
-  const TREND = {
+  const TREND = X.TREND || {
     unemployment: { up: 'el paro no deja de subir', down: 'el paro baja' },
     inflation: { up: 'la cesta de la compra no para de subir', down: 'los precios por fin se moderan' },
     housing: { up: 'los alquileres siguen disparados', down: 'la vivienda empieza a ser algo más asequible' },
@@ -642,7 +687,9 @@
     corruption: { up: 'la corrupción vuelve a las portadas', down: 'hay menos casos de corrupción' },
     realWage: { up: 'los sueldos cunden más', down: 'los sueldos cunden cada vez menos' },
   };
-  const OPP_JAB = {
+  const OPP_JAB = X.OPP_JAB || {
+    PSD: ['Mientras {pres} pacta con la ultraderecha, {what}. España merece otro Gobierno.',
+      'Datos, no propaganda: {what}. El Gobierno de las derechas no tiene respuestas.'],
     UC: ['Mientras {pres} se hace fotos, {what}. España necesita un cambio de rumbo, y lo necesita ya.',
       'Datos, no propaganda: {what}. El Gobierno de {pres} se ha quedado sin excusas.'],
     VP: ['{what} y el Gobierno, de fiesta en fiesta. Los españoles de bien ya no pueden más. 🇪🇸',
@@ -652,18 +699,18 @@
     any: ['{what}. Esa es la única realidad que no sale en los anuncios del Gobierno.',
       'Recordatorio para {pres}: {what}. De nada.'],
   };
-  const OWN_BRAG = ['Buenas noticias: {what}. Detrás hay trabajo, no casualidad. #{party}Cumple',
+  const OWN_BRAG = X.OWN_BRAG || ['Buenas noticias: {what}. Detrás hay trabajo, no casualidad. #{party}Cumple',
     '{what}. Sin hacer ruido. Seguimos.', 'Hay quien prefiere no verlo, pero {what}. Y esto no ha hecho más que empezar.'];
-  const OPP_DISMISS = ['Que {what} no es mérito de {pres}. Es a pesar de {pres}.', 'Dicen que {what}. Que se lo cuenten a quien no llega a fin de mes.',
+  const OPP_DISMISS = X.OPP_DISMISS || ['Que {what} no es mérito de {pres}. Es a pesar de {pres}.', 'Dicen que {what}. Que se lo cuenten a quien no llega a fin de mes.',
     'Mucho presumir de que {what}. Ya veremos cuánto dura.'];
-  const LEADER_POSTS = ['Hoy he estado en {region}. Gracias por el cariño y también por las críticas: de las dos se aprende. 🙏',
+  const LEADER_POSTS = X.LEADER_POSTS || ['Hoy he estado en {region}. Gracias por el cariño y también por las críticas: de las dos se aprende. 🙏',
     'Reunión larga, café frío y buenas ideas. Seguimos trabajando para la mayoría. 💪',
     'Gobernar es escuchar. Hoy, a primera hora, con alcaldes de {region}. Toca ponerse las pilas.',
     'Mi abuela decía: «el que algo quiere, algo le cuesta». Hoy ha costado, pero lo estamos logrando.',
     'Pequeña pausa en la agenda para ver el partido. Luego, a seguir. ⚽'];
 
   // ── Ambiente: lo que se publica cuando no pasa nada ─────────
-  const AMBIENT = [
+  const AMBIENT = X.AMBIENT || [
     ['cunado', 'Yo este país lo arreglaba en dos tardes. Pero claro, no me dejan.'],
     ['cunado', 'Lo que yo te diga: esto lo veremos. Y cuando lo veamos, me acordaré de que lo dije.'],
     ['abuela', 'Mi nieta me ha enseñado a poner emojis. 👍👍👍 Ahora no sé quitarlos. 👍'],
@@ -675,7 +722,7 @@
     ['student', '¿Entra en el examen quién gobierna? Porque cambia mucho y no me da tiempo.'],
     ['boletin', '🤖 Hoy el Boletín Oficial tiene 412 páginas. Os ahorro la lectura: no hay nada sobre vosotros. O sí. No lo sé, soy un bot.'],
   ];
-  const WEATHER = {
+  const WEATHER = X.WEATHER || {
     1: ['❄️ Semana de frío en la meseta. Abrigaos y no dejéis el coche a la intemperie sin mirar el parabrisas.', '🌧️ Llega un frente por el oeste. Galicia, ya lo sabíais. El resto, paraguas.'],
     2: ['🌸 Primavera en toda España. Alérgicos, mi más sentido pésame.', '🌦️ Semana de tiempo loco: sol, lluvia y granizo, a veces en el mismo día. Lo normal en abril.'],
     3: ['☀️ Calor en el interior. Si podéis, la siesta es una medida de salud pública.', '🌡️ Noches tropicales en la costa. El ventilador es vuestro mejor amigo.'],
@@ -713,23 +760,23 @@
     // Lo publicado hace poco no se repite
     const used = new Set((st.social || []).filter((p) => p.turn >= st.turn - 6).map((p) => p.text.slice(0, 40)));
     const authors = new Set();
-    const pres = st.player.leader && st.player.leader !== 'El presidente' ? st.player.leader : 'el presidente';
-    const presS = st.player.leader && st.player.leader !== 'El presidente' ? st.player.leader.split(' ').slice(-1)[0] : 'presidente';
-    const presTag = tagOf(st.player.leader && st.player.leader !== 'El presidente' ? st.player.leader : 'Presidente', true);
+    const pres = named(st.player.leader) ? st.player.leader : L('el presidente', 'the Prime Minister');
+    const presS = named(st.player.leader) ? st.player.leader.split(' ').slice(-1)[0] : L('presidente', 'Prime Minister');
+    const presTag = tagOf(named(st.player.leader) ? st.player.leader : L('Presidente', 'PrimeMinister'), true);
     const base = { pres, presS, party: st.player.short, partyName: st.player.name };
     const shares = st.lastVote ? st.lastVote.shares : {};
     const partyIds = S.parties.map((p) => p.id);
     const rivals = partyIds.filter((id) => POLS[id]).sort((a, b) => (shares[b] || 0) - (shares[a] || 0));
     const mainOpp = rivals[0];
     const partyById = Object.fromEntries(S.parties.map((p) => [p.id, p]));
-    const own = { id: 'own', name: st.player.name, handle: tagOf(st.player.short, true) + '_oficial', bio: 'Cuenta oficial.', kind: 'party', color: st.player.color, verified: true };
-    const leaderAcc = { id: 'leader', name: st.player.leader && st.player.leader !== 'El presidente' ? st.player.leader : 'Presidencia del Gobierno', handle: presTag, bio: 'Presidente del Gobierno.', kind: 'party', color: st.player.color, verified: true };
+    const own = { id: 'own', name: st.player.name, handle: tagOf(st.player.short, true) + L('_oficial', '_official'), bio: L('Cuenta oficial.', 'Official account.'), kind: 'party', color: st.player.color, verified: true };
+    const leaderAcc = { id: 'leader', name: named(st.player.leader) ? st.player.leader : L('Presidencia del Gobierno', 'Office of the Prime Minister'), handle: presTag, bio: L('Presidente del Gobierno.', 'Prime Minister of Spain.'), kind: 'party', color: st.player.color, verified: true };
     const polAcc = (pid) => Object.assign({ id: pid, kind: 'politician', verified: true, color: (partyById[pid] || {}).color, party: (partyById[pid] || {}).short }, POLS[pid]);
 
     function add(a, text, prio, extra) {
       if (!a || !text) return null;
       // Las partidas de 2006 o 2012 no hablan de audios ni de memes
-      if (st.year < 2014 && /audio|emoji|meme|videollamada/i.test(text)) return null;
+      if (st.year < 2014 && /audio|emoji|meme|videollamada|video call/i.test(text)) return null;
       // «de el presidente» → «del presidente» cuando el jugador no tiene nombre
       text = text.replace(/\bde el /g, 'del ').replace(/\ba el /g, 'al ');
       text = text.charAt(0).toUpperCase() + text.slice(1);
@@ -748,9 +795,9 @@
     if (changes.length && !opts.opening) {
       const lines = changes.map((c) => {
         const p = M.policyById[c.id];
-        return c.to.active ? `· ${p.name}: «${E().levelLabel(p, c.to.v)}»` : `· ${p.name}: derogada`;
+        return c.to.active ? L(`· ${p.name}: «${E().levelLabel(p, c.to.v)}»`, `· ${p.name}: “${E().levelLabel(p, c.to.v)}”`) : `· ${p.name}: ${L('derogada', 'repealed')}`;
       });
-      say('boletin', `🤖 Publicado en el Boletín Oficial:\n${lines.join('\n')}`, 3, {}, { kind: 'bot' });
+      say('boletin', `🤖 ${L('Publicado en el Boletín Oficial', 'Published in the Official Gazette')}:\n${lines.join('\n')}`, 3, {}, { kind: 'bot' });
     }
     changes.slice(0, 3).forEach((c, i) => {
       const p = M.policyById[c.id];
@@ -758,7 +805,7 @@
       const before = c.from.active ? c.from.v : 0, after = c.to.active ? c.to.v : 0;
       const dir = after - before;
       if (Math.abs(dir) < 0.01) return;
-      const ctx = { pol: polName(p.name), lvl: c.to.active ? E().levelLabel(p, c.to.v) : 'derogada', verb: dir > 0 ? 'reforzar' : 'recortar' };
+      const ctx = { pol: polName(p.name), lvl: c.to.active ? E().levelLabel(p, c.to.v) : L('derogada', 'repealed'), verb: dir > 0 ? L('reforzar', 'strengthen') : L('recortar', 'cut') };
       const q = POLICY[p.id] && POLICY[p.id][dir > 0 ? 'up' : 'down'];
       if (q) q.slice(0, i === 0 ? 2 : 1).forEach(([who, t], k) => say(who, t, 9 - i - k * 0.5, ctx));
       // grupos que salen ganando y perdiendo
@@ -775,11 +822,13 @@
         const tilt = (p.lr || 0) * dir;
         const agree = Math.abs(tilt) > 0.003 && Math.sign(tilt) === Math.sign(party.lr || 0);
         const voice = PARTY_VOICE[pid] || REGIONAL_VOICE;
-        add(polAcc(pid), fill(pick(r, agree ? voice.yes : voice.no), Object.assign({}, base, ctx, { region: PARTY_REGION[pid] || 'nuestra tierra' })), 7 - i);
+        add(polAcc(pid), fill(pick(r, agree ? voice.yes : voice.no), Object.assign({}, base, ctx, { region: PARTY_REGION[pid] || L('nuestra tierra', 'our region') })), 7 - i);
       });
-      if (i === 0 && r() < 0.6) add(own, fill(pick(r, ['Cumplimos. {pol}: «{lvl}». Este Gobierno hace lo que dice. #{party}Cumple',
+      if (i === 0 && r() < 0.6) add(own, fill(pick(r, L(['Cumplimos. {pol}: «{lvl}». Este Gobierno hace lo que dice. #{party}Cumple',
         'Lo de {pol} es una decisión pensada para la mayoría. Seguimos trabajando.',
-        'Hoy hemos aprobado {pol}. Ni ruido ni excusas: hechos.']), Object.assign({}, base, ctx)), 4);
+        'Hoy hemos aprobado {pol}. Ni ruido ni excusas: hechos.'], ['Promise delivered. {pol}: “{lvl}”. This government does what it says. #{party}Delivers',
+        '{pol} is a decision made for the many. We keep working.',
+        'Today we passed {pol}. No noise, no excuses: results.'])), Object.assign({}, base, ctx)), 4);
     });
 
     // 2. Sucesos del trimestre
@@ -833,14 +882,14 @@
     st.news.filter((n) => n.turn === st.turn && n.kind !== 'policy').slice(0, 2).forEach((n, i) => {
       const outlet = n.kind === 'bad' ? pick(r, ['trinchera', 'cronica', 'diario']) : n.kind === 'good' ? pick(r, ['altavoz', 'diario']) : pick(r, ['diario', 'cronica']);
       const lead = outlet === 'cronica' ? pick(r, ['😱 ', '🔴 ', '']) : outlet === 'trinchera' ? '🚨 ' : '';
-      const head = outlet === 'cronica' ? pick(r, ['{t}. Lo que nadie te está contando 👇', '{t}: todo lo que tienes que saber', '{t}. Y esto es solo el principio']) : outlet === 'trinchera' ? '{t}' : 'ÚLTIMA HORA | {t}';
+      const head = outlet === 'cronica' ? pick(r, L(['{t}. Lo que nadie te está contando 👇', '{t}: todo lo que tienes que saber', '{t}. Y esto es solo el principio'], ['{t}. What nobody is telling you 👇', '{t}: everything you need to know', '{t}. And this is just the beginning'])) : outlet === 'trinchera' ? '{t}' : L('ÚLTIMA HORA | {t}', 'BREAKING | {t}');
       add(author(outlet, r), lead + fill(head, { t: n.title }), 6 - i);
     });
 
     // 4d. El presidente también publica
     if (!opts.opening && !st.gameOver && r() < 0.55) {
       const regs = Object.values(S.regions || {}).map((x) => x.name);
-      add(leaderAcc, fill(pick(r, LEADER_POSTS), Object.assign({}, base, { region: regs.length ? pick(r, regs) : 'España' })), 3.8);
+      add(leaderAcc, fill(pick(r, LEADER_POSTS), Object.assign({}, base, { region: regs.length ? pick(r, regs) : L('España', 'Spain') })), 3.8);
     }
 
     // 5. Ánimo de los grupos
@@ -865,61 +914,65 @@
       const top = Object.keys(last).sort((a, b) => last[b] - last[a]).slice(0, 4);
       const nm = (id) => (id === 'player' ? st.player.short : (partyById[id] || {}).short || id);
       const arrow = (id) => { const d = last[id] - (prev[id] || 0); return Math.abs(d) < 0.002 ? '=' : d > 0 ? '▲' : '▼'; };
-      say('sondeos', `📊 Estimación de voto\n${top.map((id) => `${nm(id)} ${fmtPct(last[id])} ${arrow(id)}`).join('\n')}`, 3);
+      say('sondeos', `📊 ${L('Estimación de voto', 'Voting intention')}\n${top.map((id) => `${nm(id)} ${fmtPct(last[id])} ${arrow(id)}`).join('\n')}`, 3);
       const dp = last.player - (prev.player || last.player);
-      if (dp < -0.012 && mainOpp) add(polAcc(mainOpp), fill(pick(r, ['Las encuestas lo dicen claro: España ha dicho basta a {pres}. Nosotros, preparados.', 'Cada encuesta, un poco peor para el Gobierno. Que vayan haciendo las maletas.']), base), 5);
-      if (dp > 0.012 && !st.gameOver) add(own, fill(pick(r, ['Las encuestas confirman lo que vemos en la calle: la gente confía en {party}. Gracias. A seguir.', 'Sube {party} en las encuestas. La única encuesta que importa es la de las urnas, pero esta también nos gusta. 😉']), base), 4);
+      if (dp < -0.012 && mainOpp) add(polAcc(mainOpp), fill(pick(r, L(['Las encuestas lo dicen claro: España ha dicho basta a {pres}. Nosotros, preparados.', 'Cada encuesta, un poco peor para el Gobierno. Que vayan haciendo las maletas.'], ['The polls are clear: Spain has had enough of {pres}. We are ready.', 'Every poll a little worse for the government. Time to start packing.'])), base), 5);
+      if (dp > 0.012 && !st.gameOver) add(own, fill(pick(r, L(['Las encuestas confirman lo que vemos en la calle: la gente confía en {party}. Gracias. A seguir.', 'Sube {party} en las encuestas. La única encuesta que importa es la de las urnas, pero esta también nos gusta. 😉'], ['The polls confirm what we see on the street: people trust {party}. Thank you. Onwards.', '{party} is up in the polls. The only poll that matters is on election day, but we like this one too. 😉'])), base), 4);
     }
 
     // 7. Elecciones
-    const L = st.lastElection;
-    if (report.election && L) {
-      if (L.outcome === 'won') {
-        add(leaderAcc, fill(pick(r, ['Gracias, España. Hoy no gana un partido, gana un proyecto de país. Mañana, a trabajar. 🙏', 'Gracias a todos los que habéis votado, también a los que no nos votasteis. Gobernaré para todos.']), base), 12);
-        if (mainOpp) add(polAcc(mainOpp), fill('Felicito a {pres} por el resultado. Desde la oposición, estaremos vigilantes. Cada día.', base), 11);
-        say('nocturno', '{pres} gana las elecciones y anuncia que lo primero que hará será dormir catorce horas seguidas.', 10);
-        say('cunado', 'Ha ganado quien yo dije. Bueno, yo dije otra cosa, pero se me entendió.', 8);
-      } else if (L.outcome === 'hung') {
-        say('nocturno', 'Los españoles, convocados de nuevo a las urnas, piden que al menos esta vez den croquetas en los colegios electorales.', 12);
-        say('abuela', 'Otra vez a votar. En mi colegio electoral ya me conocen por el nombre. Me guardan sitio.', 10);
-        say('economista', 'Repetición electoral. Hilo sobre lo que cuesta celebrar unas elecciones 🧵 (mucho)', 8);
-      } else if (L.outcome === 'lost') {
-        if (mainOpp) add(polAcc(mainOpp), 'Hoy empieza un tiempo nuevo para España. Gracias a todos. Ahora, a trabajar.', 12);
-        say('nocturno', 'La Moncloa busca piso de alquiler: «Si alguien sabe de algo a precio razonable, que avise». No hay respuestas.', 11);
-        add(leaderAcc, 'Ha sido un honor servir a mi país. Gracias a todos los que lo habéis hecho posible.', 10);
+    const LE = st.lastElection;
+    if (report.election && LE) {
+      if (LE.outcome === 'won') {
+        add(leaderAcc, fill(pick(r, L(['Gracias, España. Hoy no gana un partido, gana un proyecto de país. Mañana, a trabajar. 🙏', 'Gracias a todos los que habéis votado, también a los que no nos votasteis. Gobernaré para todos.'], ['Thank you, Spain. Today it is not a party that wins, but a plan for the country. Tomorrow, back to work. 🙏', 'Thank you to everyone who voted, including those who did not vote for us. I will govern for everyone.'])), base), 12);
+        if (mainOpp) add(polAcc(mainOpp), fill(L('Felicito a {pres} por el resultado. Desde la oposición, estaremos vigilantes. Cada día.', 'I congratulate {pres} on the result. From the opposition, we will be watching. Every day.'), base), 11);
+        say('nocturno', L('{pres} gana las elecciones y anuncia que lo primero que hará será dormir catorce horas seguidas.', '{pres} wins the election and announces that the first order of business is fourteen hours of sleep.'), 10);
+        say('cunado', L('Ha ganado quien yo dije. Bueno, yo dije otra cosa, pero se me entendió.', 'The one I said would win, won. Well, I said something else, but you knew what I meant.'), 8);
+      } else if (LE.outcome === 'hung') {
+        say('nocturno', L('Los españoles, convocados de nuevo a las urnas, piden que al menos esta vez den croquetas en los colegios electorales.', 'Spaniards, called to the polls yet again, ask that at least this time there be croquetas at the polling stations.'), 12);
+        say('abuela', L('Otra vez a votar. En mi colegio electoral ya me conocen por el nombre. Me guardan sitio.', 'Voting again. At my polling station they know me by name now. They save me a seat.'), 10);
+        say('economista', L('Repetición electoral. Hilo sobre lo que cuesta celebrar unas elecciones 🧵 (mucho)', 'A repeat election. Thread on what it costs to hold an election 🧵 (a lot)'), 8);
+      } else if (LE.outcome === 'lost') {
+        if (mainOpp) add(polAcc(mainOpp), L('Hoy empieza un tiempo nuevo para España. Gracias a todos. Ahora, a trabajar.', 'Today a new era begins for Spain. Thank you all. Now, to work.'), 12);
+        say('nocturno', L('La Moncloa busca piso de alquiler: «Si alguien sabe de algo a precio razonable, que avise». No hay respuestas.', 'Outgoing PM looks for a flat to rent: “If anyone knows of anything at a reasonable price, let me know.” No replies.'), 11);
+        add(leaderAcc, L('Ha sido un honor servir a mi país. Gracias a todos los que lo habéis hecho posible.', 'It has been an honour to serve my country. Thank you to everyone who made it possible.'), 10);
       }
     } else if (report.campaign) {
-      say('nocturno', 'Comienza la campaña: los candidatos descubren de repente que existen los mercados, las ferias y los bebés para cogerlos en brazos.', 9);
-      say('cunado', 'Ya huele a campaña. Hoy han asfaltado mi calle por primera vez en diez años.', 7);
+      say('nocturno', L('Comienza la campaña: los candidatos descubren de repente que existen los mercados, las ferias y los bebés para cogerlos en brazos.', 'The campaign begins: candidates suddenly discover markets, village fairs and babies to hold.'), 9);
+      say('cunado', L('Ya huele a campaña. Hoy han asfaltado mi calle por primera vez en diez años.', 'You can smell the campaign. Today they resurfaced my street for the first time in ten years.'), 7);
     }
 
     // 8. Promesas cumplidas o rotas este trimestre
     (st.promises || []).filter((p) => p.settledTurn === st.turn).forEach((p) => {
-      const ctx = { title: p.title.charAt(0).toLowerCase() + p.title.slice(1) };
+      const t0 = (p.titleL && p.titleL[G.LANG]) || p.title;
+      const ctx = { title: G.LANG === 'en' ? t0 : t0.charAt(0).toLowerCase() + t0.slice(1) };
       if (p.status === 'broken') {
-        say(pick(r, ['cunado', 'youth', 'pensioners', 'lowIncome']), '{pres} prometió «{title}». Lo dejo aquí, sin más. 👀', 9, ctx);
-        if (mainOpp) add(polAcc(mainOpp), fill('Otra promesa incumplida: «{title}». La palabra de {pres} vale lo que vale.', Object.assign({}, base, ctx)), 8);
+        say(pick(r, ['cunado', 'youth', 'pensioners', 'lowIncome']), L('{pres} prometió «{title}». Lo dejo aquí, sin más. 👀', '{pres} promised “{title}”. Just leaving this here. 👀'), 9, ctx);
+        if (mainOpp) add(polAcc(mainOpp), fill(L('Otra promesa incumplida: «{title}». La palabra de {pres} vale lo que vale.', 'Another broken promise: “{title}”. That is what the word of {pres} is worth.'), Object.assign({}, base, ctx)), 8);
       } else if (p.status === 'kept') {
-        add(own, fill('Prometimos «{title}». Hecho. ✅', Object.assign({}, base, ctx)), 8);
-        say('cunado', 'Han cumplido lo de «{title}». Algo tramarán.', 6, ctx);
+        add(own, fill(L('Prometimos «{title}». Hecho. ✅', 'We promised: “{title}”. Done. ✅'), Object.assign({}, base, ctx)), 8);
+        say('cunado', L('Han cumplido lo de «{title}». Algo tramarán.', 'They actually delivered “{title}”. They must be up to something.'), 6, ctx);
       }
     });
 
     // 9. Aprobación, desgaste y la víspera de las elecciones
     const appr = st.lastVote ? st.lastVote.approval : 0.5;
-    if (appr < 0.33 && r() < 0.5) say('nocturno', '{pres} pide a los españoles que dejen de buscar su nombre junto a la palabra «dimisión»: «Me baja la autoestima».', 5);
-    if (appr > 0.55 && r() < 0.5) say('abuela', 'En la comida del domingo hasta mi yerno ha hablado bien de {pres}. Apuntad la fecha.', 5);
+    if (appr < 0.33 && r() < 0.5) say('nocturno', L('{pres} pide a los españoles que dejen de buscar su nombre junto a la palabra «dimisión»: «Me baja la autoestima».', '{pres} asks Spaniards to stop searching for their name next to the word “resignation”: “It hurts my self-esteem.”'), 5);
+    if (appr > 0.55 && r() < 0.5) say('abuela', L('En la comida del domingo hasta mi yerno ha hablado bien de {pres}. Apuntad la fecha.', 'At Sunday lunch even my son-in-law said something nice about {pres}. Mark the date.'), 5);
     const years = Math.floor(st.turn / 4);
-    if (years >= 3 && r() < 0.25) say('parents', 'Mi hijo tiene {n} años y no recuerda otro presidente que {pres}. Le he dicho que antes había otros. No me cree.', 3, { n: years + 2 });
+    if (years >= 3 && r() < 0.25) say('parents', L('Mi hijo tiene {n} años y no recuerda otro presidente que {pres}. Le he dicho que antes había otros. No me cree.', 'My son is {n} and cannot remember any leader but {pres}. I told him there were others before. He does not believe me.'), 3, { n: years + 2 });
     const left = st.nextElectionTurn - st.turn;
-    if (left > 0 && left <= 2 && !report.campaign && r() < 0.6) say('cunado', 'Se acercan las elecciones: inauguran una rotonda al día. Mi pueblo ya tiene tres.', 4);
+    if (left > 0 && left <= 2 && !report.campaign && r() < 0.6) say('cunado', L('Se acercan las elecciones: inauguran una rotonda al día. Mi pueblo ya tiene tres.', 'The election is coming: they open a new roundabout every day. My village has three now.'), 4);
 
     // 10. Arranque de la partida
     if (opts.opening) {
-      add(leaderAcc, fill('Hoy asumo la Presidencia del Gobierno con humildad y con ganas. Gobernaré para todos. Empezamos. 🇪🇸', base), 12);
-      if (mainOpp) add(polAcc(mainOpp), fill('Le deseamos suerte a {pres}. La va a necesitar. Nosotros haremos una oposición firme, cada día.', base), 11);
-      say('nocturno', '{pres} llega a La Moncloa y lo primero que pregunta es la contraseña del wifi.', 10);
-      say('cunado', 'Le doy seis meses. Bueno, un año. Bueno, ya veremos.', 8);
+      add(leaderAcc, fill(L('Hoy asumo la Presidencia del Gobierno con humildad y con ganas. Gobernaré para todos. Empezamos. 🇪🇸', 'Today I take office as Prime Minister with humility and determination. I will govern for everyone. Let\'s begin. 🇪🇸'), base), 12);
+      if (mainOpp) add(polAcc(mainOpp), fill(L('Le deseamos suerte a {pres}. La va a necesitar. Nosotros haremos una oposición firme, cada día.', 'We wish {pres} luck. They will need it. We will be a firm opposition, every single day.'), base), 11);
+      say('nocturno', L('{pres} llega a La Moncloa y lo primero que pregunta es la contraseña del wifi.', '{pres} arrives at La Moncloa and the first thing they ask for is the wifi password.'), 10);
+      say('cunado', L('Le doy seis meses. Bueno, un año. Bueno, ya veremos.', 'I give it six months. Well, a year. Well, we\'ll see.'), 8);
+      // Un gobierno de coalición: el socio también habla
+      const partner = S.parties.find((p) => p.id === 'VP' && p.partner && p.partner.aff > 0.2 && (st.seats.VP || 0) > 20);
+      if (partner && POLS.VP) add(polAcc('VP'), fill(L('Entramos en el Gobierno para cumplir lo que prometimos a los españoles. Ni un paso atrás. Vigilaremos cada página del pacto. 🇪🇸', 'We are joining the government to deliver what we promised Spaniards. Not one step back. We will be watching every page of the agreement. 🇪🇸'), base), 11.5);
     }
 
     // 11. Relleno: el tiempo y alguna tontería
@@ -949,7 +1002,8 @@
       const pool = ['cunado', 'abuela', 'youth', 'secular', 'patriots', 'lowIncome'].filter((w) => !authors.has((EXTRAS[w] || {}).handle));
       const replier = author(pick(r, pool), r);
       replier.color = PALETTE[hashCode(replier.handle) % PALETTE.length];
-      target.reply = { a: replier, text: pick(r, ['Ratio.', 'Esto lo has escrito tú o el becario?', 'Captura hecha, por si lo borras. 📸', 'Muy bonito todo. ¿Y lo mío de la ventanilla, para cuándo?', 'Guárdate este tuit para dentro de un año.', 'Jajajaja. Ah, que no era broma.']) };
+      target.reply = { a: replier, text: pick(r, L(['Ratio.', '¿Esto lo has escrito tú o el becario?', 'Captura hecha, por si lo borras. 📸', 'Muy bonito todo. ¿Y lo mío de la ventanilla, para cuándo?', 'Guárdate este tuit para dentro de un año.', 'Jajajaja. Ah, que no era broma.'],
+        ['Ratio.', 'Did you write this or the intern?', 'Screenshot taken, in case you delete it. 📸', 'Very nice. And my paperwork at the council office, when?', 'Save this post for a year from now.', 'Hahaha. Oh, it wasn\'t a joke.'])) };
     }
     return out;
   }
@@ -957,15 +1011,16 @@
   // Tendencias: etiquetas a partir de lo que está pasando
   function trends(st, S, M) {
     const t = [];
-    const presTag = tagOf(st.player.leader && st.player.leader !== 'El presidente' ? st.player.leader : 'Presidente');
-    S.situations.filter((s) => st.situations[s.id]).forEach((s) => t.push({ tag: '#' + tagOf(s.name), note: s.bad ? 'Crisis' : 'Tendencia' }));
-    (window.Engine.activeEvents(st, S) || []).slice(0, 3).forEach((e) => t.push({ tag: '#' + tagOf(e.title), note: 'Suceso' }));
-    (st.lastChanges || []).slice(0, 3).forEach((c) => { const p = M.policyById[c.id]; if (p) t.push({ tag: '#' + tagOf(p.name.replace(/\(.*\)/, '')), note: 'Política' }); });
+    const presTag = tagOf(named(st.player.leader) ? st.player.leader : L('Presidente', 'PrimeMinister'));
+    const POL = L('Política', 'Politics');
+    S.situations.filter((s) => st.situations[s.id]).forEach((s) => t.push({ tag: '#' + tagOf(s.name), note: s.bad ? L('Crisis', 'Crisis') : L('Tendencia', 'Trending') }));
+    (window.Engine.activeEvents(st, S) || []).slice(0, 3).forEach((e) => t.push({ tag: '#' + tagOf(e.title), note: L('Suceso', 'News') }));
+    (st.lastChanges || []).slice(0, 3).forEach((c) => { const p = M.policyById[c.id]; if (p) t.push({ tag: '#' + tagOf(p.name.replace(/\(.*\)/, '')), note: POL }); });
     const appr = st.lastVote ? st.lastVote.approval : 0.5;
-    t.push(appr < 0.35 ? { tag: '#' + presTag + 'Dimisión', note: 'Política' } : { tag: '#' + presTag, note: 'Política' });
+    t.push(appr < 0.35 ? { tag: '#' + presTag + L('Dimisión', 'Resign'), note: POL } : { tag: '#' + presTag, note: POL });
     const left = st.nextElectionTurn - st.turn;
-    if (left <= 2) t.push({ tag: '#Elecciones' + (st.year + (left > 1 && st.quarter === 4 ? 1 : 0)), note: 'Política' });
-    t.push({ tag: pick(mulberry32(st.turn + 7), ['#LunesDeCafé', '#ViernesPorFin', '#TerracitaYa', '#SiestaNacional', '#CroquetasDeLaAbuela']), note: 'Ocio' });
+    if (left <= 2) t.push({ tag: L('#Elecciones', '#Election') + (st.year + (left > 1 && st.quarter === 4 ? 1 : 0)), note: POL });
+    t.push({ tag: pick(mulberry32(st.turn + 7), L(['#LunesDeCafé', '#ViernesPorFin', '#TerracitaYa', '#SiestaNacional', '#CroquetasDeLaAbuela'], ['#MondayCoffee', '#FridayFinally', '#TerraceTime', '#NationalSiesta', '#GrannysCroquetas'])), note: L('Ocio', 'Leisure') });
     const seen = new Set();
     return t.filter((x) => (seen.has(x.tag) ? false : seen.add(x.tag))).slice(0, 8);
   }

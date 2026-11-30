@@ -12,8 +12,10 @@
  * effects therefore describe how CHANGES ripple through the country.
  */
 (function (G) {
-  const nf = (x, d = 1) => x.toFixed(d).replace('.', ',');
-  const pct = (x, d = 1) => nf(x, d) + ' %';
+  const L = G.L || ((es) => es);
+  const EN = G.LANG === 'en';
+  const nf = (x, d = 1) => (EN ? x.toFixed(d) : x.toFixed(d).replace('.', ','));
+  const pct = (x, d = 1) => nf(x, d) + (EN ? '%' : ' %');
   const eur = (bn) => '€' + (bn >= 100 ? bn.toFixed(0) : bn.toFixed(1)) + 'bn';
 
   const S = {
@@ -37,7 +39,7 @@
   // Interest rate on new Spanish debt: benchmark + risk premium + ECB policy
   S.marketRate = (s) => 0.024 + s.riskPremium * 0.06 + (s.ecbRates - 0.4) * 0.05;
   // Budget lines driven by external forces (€bn/yr at value 1)
-  S.externalBudget = [{ sim: 'euFunds', name: 'EU recovery funds', kind: 'rev', amount: 25 }];
+  S.externalBudget = [{ sim: 'euFunds', name: L('Fondos europeos de recuperación', 'EU recovery funds'), kind: 'rev', amount: 25 }];
 
   /* ---------------------------------------------------------------
    * INDICATORS (simulation values, 0..1 internally)
@@ -93,7 +95,7 @@
     },
     riskPremium: {
       name: 'Prima de riesgo', local: '', cat: 'Economy', init: 0.11, inertia: 0.3, good: 'low',
-      fmt: (v) => nf(v * 600, 0) + ' pb', unit: 'diferencial con el bono alemán',
+      fmt: (v) => nf(v * 600, 0) + L(' pb', ' bp'), unit: 'diferencial con el bono alemán',
       desc: 'El interés extra que piden los mercados para prestar a España. Sube con la deuda y el déficit.',
       fx: 'growth -0.15, investment -0.15, wealthy -0.08, everyone -0.05',
     },
@@ -123,7 +125,7 @@
     },
     health: {
       name: 'Sanidad', local: '', cat: 'Society', init: 0.6, inertia: 0.2, good: 'high',
-      fmt: (v) => nf((1 - v) * 300, 0) + ' días', unit: 'de espera media para operarse',
+      fmt: (v) => nf((1 - v) * 300, 0) + L(' días', ' days'), unit: 'de espera media para operarse',
       desc: 'Calidad de la sanidad pública, medida por las listas de espera quirúrgicas.',
       fx: 'everyone 0.25, pensioners 0.25, parents 0.08',
     },
@@ -159,7 +161,7 @@
     },
     immigration: {
       name: 'Inmigración', local: '', cat: 'Society', init: 0.55, inertia: 0.25, good: null,
-      fmt: (v) => nf(v * 1000, 0) + ' mil', unit: 'llegadas netas al año',
+      fmt: (v) => nf(v * 1000, 0) + L(' mil', 'k'), unit: 'llegadas netas al año',
       desc: 'Migración neta. Cubre vacantes y rejuvenece la población, pero divide a la opinión pública.',
       fx: 'growth 0.05, unemployment 0.02, birthrate 0.03, housing 0.05, depopulation -0.03, patriots -0.25, immigrants 0.1, workers -0.04',
     },
@@ -205,7 +207,7 @@
     world: {
       name: 'Economía mundial', local: '', cat: 'World', init: 0.5, inertia: 1, good: 'high', external: true,
       drive: { mean: 0.5, amp: 0.05, period: 30, phase: 3, rev: 0.15, vol: 0.025, min: 0.2, max: 0.8 },
-      fmt: (v) => (v > 0.58 ? 'En auge' : v > 0.52 ? 'Fuerte' : v > 0.47 ? 'Estable' : v > 0.4 ? 'Débil' : 'Recesión'), unit: 'demanda mundial',
+      fmt: (v) => (v > 0.58 ? L('En auge', 'Booming') : v > 0.52 ? L('Fuerte', 'Strong') : v > 0.47 ? L('Estable', 'Steady') : v > 0.4 ? L('Débil', 'Weak') : L('Recesión', 'Recession')), unit: 'demanda mundial',
       desc: 'El ciclo económico global. No puedes controlarlo, solo prepararte.',
       fx: 'growth 0.5, tourism 0.25, investment 0.2, energy 0.15',
     },
@@ -233,21 +235,21 @@
     oilPrice: {
       name: 'Petróleo y gas', local: '', cat: 'World', init: 0.45, inertia: 1, good: 'low', external: true,
       drive: { mean: 0.45, rev: 0.12, vol: 0.045, min: 0.1, max: 1 },
-      fmt: (v) => nf(30 + v * 100, 0) + ' $/barril', unit: 'petróleo Brent',
+      fmt: (v) => nf(30 + v * 100, 0) + L(' $/barril', ' $/barrel'), unit: 'petróleo Brent',
       desc: 'España importa casi todos sus combustibles fósiles.',
       fx: 'energy 0.25, inflation 0.1, growth -0.06, everyone -0.06, farmers -0.08',
     },
     geopolitics: {
       name: 'Tensión geopolítica', local: '', cat: 'World', init: 0.5, inertia: 1, good: 'low', external: true,
       drive: { mean: 0.5, trend: 0.001, rev: 0.08, vol: 0.035, min: 0.1, max: 1 },
-      fmt: (v) => (v > 0.75 ? 'Prebélica' : v > 0.6 ? 'Muy alta' : v > 0.48 ? 'Alta' : v > 0.35 ? 'Moderada' : 'Calma'), unit: 'riesgo de conflicto internacional',
+      fmt: (v) => (v > 0.75 ? L('Prebélica', 'On the brink of war') : v > 0.6 ? L('Muy alta', 'Very high') : v > 0.48 ? L('Alta', 'High') : v > 0.35 ? L('Moderada', 'Moderate') : L('Calma', 'Calm')), unit: 'riesgo de conflicto internacional',
       desc: 'Guerras, conflictos comerciales y presión de los aliados.',
       fx: 'energy 0.06, tourism -0.04, investment -0.05, patriots -0.06, immigration 0.03',
     },
     migrationPressure: {
       name: 'Presión migratoria', local: '', cat: 'World', init: 0.5, inertia: 1, good: null, external: true,
       drive: { mean: 0.5, rev: 0.1, vol: 0.04, min: 0.1, max: 1 },
-      fmt: (v) => (v > 0.7 ? 'Extrema' : v > 0.58 ? 'Alta' : v > 0.42 ? 'Normal' : 'Baja'), unit: 'crisis en otros países',
+      fmt: (v) => (v > 0.7 ? L('Extrema', 'Extreme') : v > 0.58 ? L('Alta', 'High') : v > 0.42 ? L('Normal', 'Normal') : L('Baja', 'Low')), unit: 'crisis en otros países',
       desc: 'Conflictos, sequías y crisis económicas en otros países empujan a la gente hacia España.',
       fx: 'immigration 0.35, patriots -0.05',
     },
@@ -261,7 +263,7 @@
     euFunds: {
       name: 'Fondos europeos', local: '', cat: 'World', init: 0.6, inertia: 1, good: 'high', external: true,
       drive: { mean: 0.6, trend: -0.02, rev: 1, min: 0.2 },
-      fmt: (v) => nf(v * 25, 0) + ' mil M€/año', unit: 'dinero europeo que llega',
+      fmt: (v) => nf(v * 25, 0) + L(' mil M€/año', ' €bn/yr'), unit: 'dinero europeo que llega',
       desc: 'Dinero de la UE para inversión y recuperación.',
       fx: 'growth 0.08, investment 0.1, infrastructure 0.04, renewables 0.03',
     },
@@ -430,11 +432,11 @@
 
   // ── Economy & labour ─────────────────────────────────────────
   pol({ id: 'minWage', cat: 'economy', name: 'Salario mínimo (SMI)', local: '', init: 0.55, intro: 25, lr: -0.35,
-    fmtLevel: (v) => Math.round(800 + v * 700) + ' € × 14 pagas',
+    fmtLevel: (v) => Math.round(800 + v * 700) + L(' € × 14 pagas', ' € × 14 payments'),
     desc: 'Salario mínimo legal. Subirlo mejora los sueldos bajos; demasiado alto puede costar empleo.',
     fx: 'poverty -0.12, inequality -0.08, precarity -0.03, unemployment 0.07 sq, inflation 0.04, investment -0.06, workers 0.3, lowIncome 0.25, youth 0.08, selfEmployed -0.3' });
   pol({ id: 'workWeek', cat: 'economy', name: 'Jornada laboral', local: '', init: 0, intro: 35, budget: ['spend', 3, 'gdp'], lr: -0.3,
-    fmtLevel: (v) => nf(40 - v * 5, 1) + ' horas semanales',
+    fmtLevel: (v) => nf(40 - v * 5, 1) + L(' horas semanales', ' hours a week'),
     desc: 'Jornada máxima legal. Los sindicatos quieren reducirla sin bajar los sueldos; las empresas se resisten.',
     fx: 'productivity 0.05 sqrt, growth -0.05, unemployment -0.02, birthrate 0.02, investment -0.08, workers 0.25, parents 0.1, selfEmployed -0.3' });
   pol({ id: 'labourProtection', cat: 'economy', name: 'Protección laboral', local: '', init: 0.6, intro: 30, lr: -0.3,
@@ -468,11 +470,11 @@
 
   // ── Welfare ──────────────────────────────────────────────────
   pol({ id: 'pensions', cat: 'welfare', name: 'Revalorización de las pensiones', local: '', init: 0.65, intro: 40, budget: ['spend', 300, 'ageing'], lr: -0.15,
-    fmtLevel: (v) => (v < 0.15 ? 'Congeladas' : v < 0.45 ? 'Por debajo del IPC' : v < 0.8 ? 'Según el IPC' : 'Por encima del IPC'),
+    fmtLevel: (v) => (v < 0.15 ? L('Congeladas', 'Frozen') : v < 0.45 ? L('Por debajo del IPC', 'Below inflation') : v < 0.8 ? L('Según el IPC', 'In line with inflation') : L('Por encima del IPC', 'Above inflation')),
     desc: 'La mayor partida del gasto público. Congelarlas es un suicidio político; ser generoso tensa las cuentas a medida que se jubila más gente.',
     fx: 'poverty -0.08, growth 0.02, pensioners 0.55, youth -0.05, wealthy -0.04' });
   pol({ id: 'retirementAge', cat: 'welfare', name: 'Edad de jubilación', local: '', init: 0.6, intro: 40, budget: ['spend', -32, 'ageing'], lr: 0.2,
-    fmtLevel: (v) => nf(63 + v * 6, 1) + ' años',
+    fmtLevel: (v) => nf(63 + v * 6, 1) + L(' años', ' years'),
     desc: 'Edad legal de jubilación. Subirla ahorra dinero, pero enfada a los trabajadores y a quienes están a punto de jubilarse.',
     fx: 'unemployment 0.02, growth 0.02, pensioners -0.25, workers -0.25, youth -0.05' });
   pol({ id: 'unemploymentBenefit', cat: 'welfare', name: 'Prestación por desempleo', local: '', init: 0.55, intro: 25, budget: ['spend', 42, 'unemp'], lr: -0.2,
@@ -492,7 +494,7 @@
     desc: 'Cuidados para mayores y personas dependientes.',
     fx: 'health 0.04, gender 0.04, unemployment -0.02, pensioners 0.15, feminists 0.08, publicSector 0.04' });
   pol({ id: 'parentalLeave', cat: 'welfare', name: 'Permisos de nacimiento', local: '', init: 0.55, intro: 20, budget: ['spend', 7, 'gdp'], lr: -0.15,
-    fmtLevel: (v) => Math.round(8 + v * 24) + ' semanas por progenitor',
+    fmtLevel: (v) => Math.round(8 + v * 24) + L(' semanas por progenitor', ' weeks per parent'),
     desc: 'Permisos retribuidos, iguales e intransferibles para ambos progenitores.',
     fx: 'birthrate 0.06, gender 0.1, parents 0.25, feminists 0.15, selfEmployed -0.08' });
 
@@ -552,7 +554,7 @@
     desc: 'Investigadores independientes y transparencia en partidos y contratos públicos.',
     fx: 'corruption -0.25 sqrt, investment 0.04, everyone 0.03' });
   pol({ id: 'defence', cat: 'law', name: 'Gasto en Defensa', local: '', init: 0.42, intro: 30, budget: ['spend', 50, 'gdp'], lr: 0.25, cen: 0.1,
-    fmtLevel: (v) => nf(v * 3, 1) + ' % del PIB',
+    fmtLevel: (v) => nf(v * 3, 1) + L(' % del PIB', '% of GDP'),
     desc: 'Presupuesto de las Fuerzas Armadas. Los aliados de la OTAN presionan para que España gaste más.',
     fx: 'productivity 0.02, unemployment -0.01, patriots 0.25, catholics 0.03, environmentalists -0.05, secular -0.03' });
   pol({ id: 'borderControl', cat: 'law', name: 'Control fronterizo', local: '', init: 0.5, intro: 25, budget: ['spend', 4, 'gdp'], lr: 0.35, cen: 0.1,
@@ -732,17 +734,67 @@
     desc: 'Baterías, bombeo e hidrógeno para guardar la energía solar y estabilizar la red.',
     fx: 'renewables 0.08, energy -0.05, investment 0.05, emissions -0.04, unemployment -0.01, environmentalists 0.08' });
 
+  // ── Programas de la derecha (2026) ───────────────────────────
+  pol({ id: 'housingPlan', cat: 'society', name: 'Plan de vivienda asequible', local: '', init: null, intro: 35, budget: ['spend', 14, 'gdp'], lr: 0.1,
+    fmtLevel: (v) => (EN ? Math.round((40 + v * 320) / 5) * 5 + ',000 homes a year' : Math.round((40 + v * 320) / 5) * 5 + '.000 viviendas al año'),
+    desc: 'Suelo público para promotores privados, colaboración público-privada, avales y menos trámites para construir vivienda asequible. Con 250.000 viviendas al año se llega al millón en una legislatura.',
+    fx: 'housing -0.14 sqrt, unemployment -0.03, growth 0.03, investment 0.03, corruption 0.02, emissions 0.02, depopulation -0.02, youth 0.15, tenants 0.15, parents 0.06, selfEmployed 0.05, environmentalists -0.06, wealthy -0.03' });
+  pol({ id: 'squatting', cat: 'society', name: 'Ley antiokupación', local: '', init: null, intro: 20, budget: ['spend', 0.3, 'gdp'], lr: 0.25,
+    levels: ['Vía civil lenta', 'Juicios rápidos', 'Desalojo en 48 horas', 'Desalojo en 24 horas', 'Desalojo inmediato'],
+    desc: 'Desalojos exprés de viviendas ocupadas y penas más duras para la ocupación ilegal. Para unos, seguridad para los propietarios; para otros, un problema menor convertido en bandera.',
+    fx: 'crime -0.02, housing -0.02, liberty -0.03, wealthy 0.15, pensioners 0.08, selfEmployed 0.04, patriots 0.05, lowIncome -0.05, tenants -0.03, secular -0.04' });
+  pol({ id: 'remigration', cat: 'law', name: 'Remigración', local: '', init: null, intro: 40, budget: ['spend', 3, 'gdp'], lr: 0.5, cen: 0.15,
+    levels: ['Solo delincuentes graves', 'Delincuentes y reincidentes', 'Todos los irregulares', 'Expulsiones masivas', 'Retorno forzoso a gran escala'],
+    desc: 'Deportar a los inmigrantes que delinquen y a los que están en situación irregular, y pagar el retorno de quienes quieran irse. Es la gran promesa de Voz Patriótica. Deja huecos en el campo, la construcción, la hostelería y los cuidados.',
+    fx: 'immigration -0.3, growth -0.04, crime -0.03, liberty -0.08, investment -0.03, tourism -0.02, patriots 0.4, immigrants -0.6, farmers -0.08, selfEmployed -0.05, tourismWorkers -0.04, secular -0.15, catholics -0.04, workers 0.03' });
+  pol({ id: 'nationalPreference', cat: 'welfare', name: 'Prioridad nacional', local: '', init: null, intro: 35, budget: ['spend', -2, 'gdp'], lr: 0.45, cen: 0.1,
+    levels: ['Simbólica', 'En la vivienda pública', 'En vivienda y ayudas', 'En todos los servicios', 'Solo para españoles'],
+    desc: 'Que los españoles vayan primero en la vivienda protegida, las ayudas sociales y el empleo público. Sus críticos la consideran discriminatoria y contraria al derecho europeo.',
+    fx: 'poverty 0.04, liberty -0.06, immigration -0.05, investment -0.02, patriots 0.3, immigrants -0.45, lowIncome 0.03, secular -0.12, feminists -0.04' });
+  pol({ id: 'zeroQuota', cat: 'economy', name: 'Cuota cero para nuevos autónomos', local: '', init: null, intro: 15, budget: ['spend', 2.5, 'gdp'], lr: 0.15,
+    levels: ['6 meses', '1 año', '2 años', '3 años', 'Siempre con ingresos bajos'],
+    desc: 'Los nuevos autónomos no pagan cuota a la Seguridad Social durante un tiempo.',
+    fx: 'unemployment -0.03, precarity 0.02, investment 0.02, selfEmployed 0.3, youth 0.05' });
+  pol({ id: 'unionSubsidies', cat: 'economy', name: 'Subvenciones a sindicatos y patronal', local: '', init: 0.5, intro: 20, budget: ['spend', 0.5, 'gdp'], lr: -0.15,
+    levels: ['Ninguna', 'Mínimas', 'Normales', 'Generosas', 'Muy generosas'],
+    desc: 'Dinero público para los sindicatos y las organizaciones empresariales por su papel en el diálogo social. Voz Patriótica quiere suprimirlo.',
+    fx: 'precarity -0.01, workers 0.08, patriots -0.06, selfEmployed -0.04' });
+  pol({ id: 'publicAgencies', cat: 'services', name: 'Altos cargos, asesores y organismos', local: '', init: 0.6, intro: 20, budget: ['spend', 8, 'gdp'], lr: -0.1,
+    levels: ['Recortados al mínimo', 'Austeros', 'Normales', 'Abundantes', 'Desbordados'],
+    desc: 'Ministerios, asesores, empresas y fundaciones públicas. La derecha promete cerrar «chiringuitos»; recortar ahorra dinero, pero algo de gestión se pierde.',
+    fx: 'corruption 0.06, publicSector 0.06, selfEmployed -0.05, patriots -0.04, everyone -0.02' });
+  pol({ id: 'repeatOffenders', cat: 'law', name: 'Reforma de la multirreincidencia', local: '', init: null, intro: 25, budget: ['spend', 1.5, 'gdp'], lr: 0.25,
+    levels: ['Agravante leve', 'Penas mayores', 'Cárcel para reincidentes', 'Tolerancia cero', 'Mano de hierro'],
+    desc: 'Penas de cárcel para quienes cometen hurtos y pequeños delitos una y otra vez.',
+    fx: 'crime -0.08 sqrt, liberty -0.05, pensioners 0.06, patriots 0.08, parents 0.03, selfEmployed 0.03, secular -0.06' });
+  pol({ id: 'parentalPin', cat: 'society', name: 'Pin parental', local: '', init: null, intro: 20, budget: ['spend', 0.02, 'gdp'], lr: 0.35,
+    levels: ['Solo información', 'Consentimiento para charlas', 'Veto de los padres', 'Veto amplio', 'Currículo pactado con las familias'],
+    desc: 'Que los padres puedan vetar las charlas y actividades sobre sexualidad, género y valores en el colegio.',
+    fx: 'education -0.02, gender -0.03, catholics 0.2, parents 0.04, secular -0.2, feminists -0.15, youth -0.05' });
+  pol({ id: 'burkaBan', cat: 'law', name: 'Prohibición del burka y el nicab', local: '', init: null, intro: 20, budget: ['rev', 0.01, 'gdp'], lr: 0.3,
+    levels: ['En edificios públicos', 'En la Administración y la escuela', 'En la vía pública', 'Con multas', 'Con multas elevadas'],
+    desc: 'Prohibir el velo integral que cubre la cara.',
+    fx: 'liberty -0.04, gender 0.01, patriots 0.15, immigrants -0.12, catholics 0.03, secular -0.04' });
+  pol({ id: 'judicialReform', cat: 'law', name: 'Despolitizar el CGPJ', local: '', init: null, intro: 25, budget: ['spend', 0.05, 'gdp'], lr: 0.15,
+    levels: ['Cuotas pactadas', 'Mitad por los jueces', 'Mayoría por los jueces', 'Casi todo por los jueces', 'Solo los jueces'],
+    desc: 'Que los propios jueces elijan a la mayoría del Consejo General del Poder Judicial, en lugar del Congreso y el Senado.',
+    fx: 'corruption -0.05, liberty 0.03, investment 0.02, patriots 0.03, secular -0.04, workers -0.02' });
+  pol({ id: 'originHiring', cat: 'law', name: 'Contratación en origen', local: '', init: 0.3, intro: 20, budget: ['spend', 0.5, 'gdp'], lr: 0.05,
+    levels: ['Mínima', 'Temporeros', 'Por sectores', 'Amplia', 'Vía principal de entrada'],
+    desc: 'Inmigración legal y ordenada: contratos firmados en el país de origen para el campo, la construcción y los cuidados.',
+    fx: 'immigration 0.04, growth 0.02, unemployment -0.01, farmers 0.15, selfEmployed 0.05, immigrants 0.05, patriots -0.03' });
+
   S.policies = P;
 
   S.policyCats = {
-    tax: { name: 'Fiscalidad', local: '', icon: '€' },
-    economy: { name: 'Economía y empleo', local: '', icon: '⚙' },
-    welfare: { name: 'Bienestar', local: '', icon: '♥' },
-    services: { name: 'Servicios públicos', local: '', icon: '✚' },
-    law: { name: 'Interior y defensa', local: '', icon: '⚖' },
-    territory: { name: 'Modelo territorial', local: '', icon: '◈' },
-    environment: { name: 'Medio ambiente y energía', local: '', icon: '☀' },
-    society: { name: 'Vivienda y sociedad', local: '', icon: '⌂' },
+    tax: { name: L('Fiscalidad', 'Taxation'), local: '', icon: '€' },
+    economy: { name: L('Economía y empleo', 'Economy and jobs'), local: '', icon: '⚙' },
+    welfare: { name: L('Bienestar', 'Welfare'), local: '', icon: '♥' },
+    services: { name: L('Servicios públicos', 'Public services'), local: '', icon: '✚' },
+    law: { name: L('Interior y defensa', 'Law, order and defence'), local: '', icon: '⚖' },
+    territory: { name: L('Modelo territorial', 'Territorial model'), local: '', icon: '◈' },
+    environment: { name: L('Medio ambiente y energía', 'Environment and energy'), local: '', icon: '☀' },
+    society: { name: L('Vivienda y sociedad', 'Housing and society'), local: '', icon: '⌂' },
   };
 
   /* ---------------------------------------------------------------
@@ -820,7 +872,7 @@
   S.events = [
     { id: 'wildfires', title: 'Ola de calor e incendios', local: '',
       chance: (st) => (st.quarter === 3 ? 0.18 : 0.02) * (0.4 + st.sims.water + (st.sims.climate - 0.5)) * (1.25 - 0.8 * st.pol('wildfirePrevention')),
-      why: (st) => [st.pol('wildfirePrevention') < 0.4 && 'Poca inversión en prevención de incendios', st.sims.water > 0.6 && 'La sequía ha secado el monte', st.quarter === 3 && 'Es verano'],
+      why: (st) => [st.pol('wildfirePrevention') < 0.4 && L('Poca inversión en prevención de incendios', 'Little spending on wildfire prevention'), st.sims.water > 0.6 && L('La sequía ha secado el monte', 'Drought has dried out the woodland'), st.quarter === 3 && L('Es verano', 'It is summer')],
       text: 'Temperaturas de más de 45 °C. Arden decenas de miles de hectáreas en el oeste peninsular.',
       fx: 'rural -0.15, environmentalists -0.1, everyone -0.03, emissions 0.03, tourism -0.02', turns: 4 },
     { id: 'dana', title: 'Inundaciones por una DANA', local: '',
@@ -832,12 +884,12 @@
       ] },
     { id: 'generalStrike', title: 'Huelga general', local: '',
       chance: (st) => (st.groupHappy.workers < 0.35 ? 0.2 : 0) + (st.pol('labourProtection') < 0.35 ? 0.08 : 0) + (st.pol('retirementAge') > 0.8 ? 0.05 : 0),
-      why: (st) => [st.groupHappy.workers < 0.35 && 'Los trabajadores están enfadados con tu gobierno', st.pol('labourProtection') < 0.35 && 'Has rebajado la protección laboral', st.pol('retirementAge') > 0.8 && 'Has subido mucho la edad de jubilación'],
+      why: (st) => [st.groupHappy.workers < 0.35 && L('Los trabajadores están enfadados con tu gobierno', 'Workers are angry with your government'), st.pol('labourProtection') < 0.35 && L('Has rebajado la protección laboral', 'You have weakened labour protection'), st.pol('retirementAge') > 0.8 && L('Has subido mucho la edad de jubilación', 'You have raised the retirement age a lot')],
       text: 'Los grandes sindicatos paralizan el país contra tu política laboral.',
       fx: 'growth -0.03, workers -0.05', turns: 2, capital: -6 },
     { id: 'scandal', title: 'Escándalo de corrupción en tu partido', local: '',
       chance: (st) => (0.015 + st.sims.corruption * 0.06) * (1.3 - 0.8 * st.pol('antiCorruption')),
-      why: (st) => [st.sims.corruption > 0.5 && 'La corrupción está extendida', st.pol('antiCorruption') < 0.35 && 'La Oficina Anticorrupción es débil'],
+      why: (st) => [st.sims.corruption > 0.5 && L('La corrupción está extendida', 'Corruption is widespread'), st.pol('antiCorruption') < 0.35 && L('La Oficina Anticorrupción es débil', 'The Anti-Corruption Office is weak')],
       text: 'La policía registra la casa de un ministro. Unas grabaciones apuntan a comisiones en contratos públicos.',
       choices: [
         { label: 'Forzar la dimisión del ministro', desc: 'Doloroso, pero demuestra tolerancia cero.', capital: -10, fx: 'corruption -0.02, everyone -0.03', turns: 4 },
@@ -845,7 +897,7 @@
       ] },
     { id: 'cayucos', title: 'Llegada masiva de cayucos a Canarias', local: '',
       chance: (st) => (0.02 + st.sims.migrationPressure * 0.08) * (1.6 - 1.2 * st.pol('borderControl')),
-      why: (st) => [st.pol('borderControl') < 0.4 && 'El presupuesto de control fronterizo es bajo', st.sims.migrationPressure > 0.58 && 'La presión migratoria es alta'],
+      why: (st) => [st.pol('borderControl') < 0.4 && L('El presupuesto de control fronterizo es bajo', 'The border-control budget is low'), st.sims.migrationPressure > 0.58 && L('La presión migratoria es alta', 'Migration pressure is high')],
       text: 'Miles de personas llegan por la ruta atlántica en una sola semana. Los centros de acogida están desbordados.',
       choices: [
         { label: 'Repartir a los menores entre comunidades', desc: 'Reparto solidario; algunas comunidades se oponen.', cost: 1.2, fx: 'immigrants 0.1, patriots -0.15, tension 0.01', turns: 6 },
@@ -864,7 +916,7 @@
       ] },
     { id: 'blackout', title: 'Gran apagón', local: '',
       chance: (st) => (0.01 + Math.max(0, st.sims.renewables - 0.6) * 0.1 + Math.max(0, st.pol('nuclearPhaseout') - 0.6) * 0.03) * (1.3 - st.pol('greenHydrogen')),
-      why: (st) => [st.sims.renewables > 0.62 && 'Una red dominada por la solar y la eólica tiene poca inercia', st.pol('greenHydrogen') < 0.3 && 'Poca inversión en almacenamiento', st.pol('nuclearPhaseout') > 0.7 && 'Las nucleares cierran deprisa'],
+      why: (st) => [st.sims.renewables > 0.62 && L('Una red dominada por la solar y la eólica tiene poca inercia', 'A grid dominated by solar and wind has little inertia'), st.pol('greenHydrogen') < 0.3 && L('Poca inversión en almacenamiento', 'Little investment in storage'), st.pol('nuclearPhaseout') > 0.7 && L('Las nucleares cierran deprisa', 'The nuclear plants are closing fast')],
       text: 'Toda la península se queda sin luz durante horas. Se paran los trenes, caen los móviles y la gente hace cola para comprar radios.',
       choices: [
         { label: 'Alargar la vida de las nucleares', desc: 'Retrasar el cierre nuclear para dar estabilidad a la red.', policy: ['nuclearPhaseout', -0.25], fx: 'environmentalists -0.12, investment 0.02', turns: 6 },
@@ -872,7 +924,7 @@
       ] },
     { id: 'referendum', title: 'Anuncio de un referéndum unilateral', local: '',
       chance: (st) => (st.sims.tension > 0.62 ? 0.12 : 0) + (st.pol('recentralisation') > 0.3 ? 0.05 : 0),
-      why: (st) => [st.sims.tension > 0.62 && 'La tensión territorial es muy alta', st.pol('recentralisation') > 0.3 && 'La intervención del Estado provoca a las instituciones catalanas'],
+      why: (st) => [st.sims.tension > 0.62 && L('La tensión territorial es muy alta', 'Territorial tension is very high'), st.pol('recentralisation') > 0.3 && L('La intervención del Estado provoca a las instituciones catalanas', 'State intervention provokes the Catalan institutions')],
       text: 'El Govern convoca un referéndum de independencia sin el acuerdo del Estado.',
       choices: [
         { label: 'Aplicar el artículo 155', desc: 'Intervenir la Generalitat y parar la votación.', policy: ['recentralisation', 0.5], fx: 'patriots 0.25, catalanNat -0.35, tension 0.08, liberty -0.05', turns: 8 },
@@ -887,8 +939,8 @@
       text: 'Se publican cuentas opacas en el extranjero vinculadas a un miembro de la familia real.',
       fx: 'patriots -0.06, secular 0.04, catalanNat 0.03, everyone -0.02', turns: 4 },
     { id: 'housingProtest', title: 'Protestas masivas por la vivienda', local: '',
-      chance: (st) => (st.situations.housingCrisis ? 0.12 : 0) + (st.situations.housingCrisis && st.pol('publicHousing') < 0.3 ? 0.06 : 0),
-      why: (st) => [st.situations.housingCrisis && 'La emergencia habitacional', st.pol('publicHousing') < 0.3 && 'Apenas se construye vivienda pública'],
+      chance: (st) => ((st.situations.housingCrisis ? 0.12 : 0) + (st.situations.housingCrisis && st.pol('publicHousing') + st.pol('housingPlan') < 0.3 ? 0.06 : 0)) * (1 - 0.5 * st.pol('housingPlan')),
+      why: (st) => [st.situations.housingCrisis && L('La emergencia habitacional', 'The housing emergency'), st.pol('publicHousing') + st.pol('housingPlan') < 0.3 && L('Apenas se construye vivienda asequible', 'Hardly any affordable housing is being built')],
       text: 'Cientos de miles de personas marchan en las grandes ciudades para exigir alquileres asequibles.',
       fx: 'tenants -0.1, youth -0.08', turns: 3, capital: -3 },
     { id: 'football', title: '¡España, campeona!', local: '',
@@ -905,7 +957,7 @@
       fx: 'growth -0.03, inflation -0.03, riskPremium 0.03, everyone -0.03', turns: 6 },
     { id: 'whiteTide', title: 'Huelga de médicos y profesores', local: '',
       chance: (st) => (st.groupHappy.publicSector < 0.4 ? 0.15 : 0.01) + (st.pol('healthcare') < 0.45 ? 0.06 : 0) + (st.pol('education') < 0.4 ? 0.05 : 0),
-      why: (st) => [st.groupHappy.publicSector < 0.4 && 'Los funcionarios están descontentos', st.pol('healthcare') < 0.45 && 'La sanidad está infrafinanciada', st.pol('education') < 0.4 && 'La educación está infrafinanciada'],
+      why: (st) => [st.groupHappy.publicSector < 0.4 && L('Los funcionarios están descontentos', 'Public employees are unhappy'), st.pol('healthcare') < 0.45 && L('La sanidad está infrafinanciada', 'Healthcare is underfunded'), st.pol('education') < 0.4 && L('La educación está infrafinanciada', 'Education is underfunded')],
       text: 'Médicos y docentes paran por los salarios y la carga de trabajo. Crecen las listas de espera.',
       fx: 'health -0.03, education -0.01, publicSector -0.05', turns: 3, capital: -3 },
     { id: 'techHub', title: 'Una gran tecnológica elige España', local: '',
@@ -928,7 +980,7 @@
       ] },
     { id: 'ceutaJump', title: 'Salto masivo en Ceuta', local: '',
       chance: (st) => (st.pol('borderControl') < 0.4 ? 0.12 : 0.01) * (0.5 + st.sims.migrationPressure),
-      why: (st) => [st.pol('borderControl') < 0.4 && 'El presupuesto de control fronterizo es bajo', st.sims.migrationPressure > 0.58 && 'Fuerte presión migratoria'],
+      why: (st) => [st.pol('borderControl') < 0.4 && L('El presupuesto de control fronterizo es bajo', 'The border-control budget is low'), st.sims.migrationPressure > 0.58 && L('Fuerte presión migratoria', 'Strong migration pressure')],
       text: 'Miles de personas rodean el espigón a nado y saltan la valla en una sola noche.',
       choices: [
         { label: 'Reforzar la frontera y devolver', desc: 'Enviar al ejército y devolver rápido a los adultos.', cost: 0.6, fx: 'patriots 0.12, immigrants -0.12, liberty -0.04', turns: 6 },
@@ -936,7 +988,7 @@
       ] },
     { id: 'narco', title: 'Los narcos desafían a la Guardia Civil', local: '',
       chance: (st) => Math.max(0, 0.55 - st.pol('police')) * 0.25 + (st.sims.crime > 0.45 ? 0.05 : 0),
-      why: (st) => [st.pol('police') < 0.45 && 'Faltan policías y guardias civiles', st.sims.crime > 0.45 && 'La criminalidad es alta'],
+      why: (st) => [st.pol('police') < 0.45 && L('Faltan policías y guardias civiles', 'Too few police officers'), st.sims.crime > 0.45 && L('La criminalidad es alta', 'Crime is high')],
       text: 'Una narcolancha embiste a una patrulla en el Estrecho. Mueren dos agentes y el país se indigna.',
       choices: [
         { label: 'Plan especial para el Estrecho', desc: 'Más agentes, embarcaciones y helicópteros.', cost: 0.8, policy: ['police', 0.08], fx: 'crime -0.03, patriots 0.06', turns: 6 },
@@ -944,7 +996,7 @@
       ] },
     { id: 'waterCuts', title: 'Cortes de agua en las ciudades', local: '',
       chance: (st) => (st.sims.water > 0.6 ? 0.15 : 0) * (1.3 - st.pol('waterInfra')),
-      why: (st) => [st.sims.water > 0.6 && 'Los embalses están en mínimos', st.pol('waterInfra') < 0.45 && 'Falta capacidad de desalación'],
+      why: (st) => [st.sims.water > 0.6 && L('Los embalses están en mínimos', 'Reservoirs are at record lows'), st.pol('waterInfra') < 0.45 && L('Falta capacidad de desalación', 'Not enough desalination capacity')],
       text: 'Los embalses caen a mínimos. Cierran piscinas, se secan los jardines y se habla de traer agua en barco.',
       choices: [
         { label: 'Desaladoras de emergencia y barcos', desc: 'Rápido, caro y con mucho consumo de energía.', cost: 1.5, policy: ['waterInfra', 0.1], fx: 'water -0.04, energy 0.01, everyone 0.02', turns: 6 },
@@ -952,22 +1004,22 @@
       ] },
     { id: 'erCollapse', title: 'Colapso de las urgencias', local: '',
       chance: (st) => (st.quarter === 1 ? 0.12 : 0.03) * Math.max(0, 1.3 - 1.5 * st.pol('healthcare')) + (st.sims.health < 0.45 ? 0.05 : 0),
-      why: (st) => [st.pol('healthcare') < 0.55 && 'La sanidad está infrafinanciada', st.sims.health < 0.45 && 'Las listas de espera ya son largas', st.quarter === 1 && 'Temporada de gripe'],
+      why: (st) => [st.pol('healthcare') < 0.55 && L('La sanidad está infrafinanciada', 'Healthcare is underfunded'), st.sims.health < 0.45 && L('Las listas de espera ya son largas', 'Waiting lists are already long'), st.quarter === 1 && L('Temporada de gripe', 'Flu season')],
       text: 'Pacientes que esperan días en camillas por los pasillos durante una ola de gripe.',
       fx: 'pensioners -0.1, parents -0.05, publicSector -0.06, health -0.03', turns: 3, capital: -2 },
     { id: 'pensionerMarch', title: 'Marea pensionista', local: '',
       chance: (st) => (st.pol('pensions') < 0.5 ? 0.3 : 0) + (st.sims.inflation > 0.45 && st.pol('pensions') < 0.65 ? 0.1 : 0),
-      why: (st) => [st.pol('pensions') < 0.5 && 'Las pensiones suben menos que los precios', st.sims.inflation > 0.45 && 'Inflación alta'],
+      why: (st) => [st.pol('pensions') < 0.5 && L('Las pensiones suben menos que los precios', 'Pensions are rising less than prices'), st.sims.inflation > 0.45 && L('Inflación alta', 'High inflation')],
       text: 'Decenas de miles de jubilados exigen en Madrid que las pensiones suban con los precios.',
       fx: 'pensioners -0.08', turns: 3, capital: -4 },
     { id: 'capitalFlight', title: 'Fuga de patrimonios', local: '',
       chance: (st) => (st.pol('wealthTax') > 0.7 ? 0.15 : 0) + (st.pol('inheritanceTax') > 0.75 ? 0.08 : 0) + (st.pol('incomeTax') > 0.75 ? 0.06 : 0),
-      why: (st) => [st.pol('wealthTax') > 0.7 && 'Un impuesto sobre el patrimonio muy alto', st.pol('inheritanceTax') > 0.75 && 'Un impuesto de sucesiones muy alto', st.pol('incomeTax') > 0.75 && 'Un IRPF muy alto'],
+      why: (st) => [st.pol('wealthTax') > 0.7 && L('Un impuesto sobre el patrimonio muy alto', 'A very high wealth tax'), st.pol('inheritanceTax') > 0.75 && L('Un impuesto de sucesiones muy alto', 'A very high inheritance tax'), st.pol('incomeTax') > 0.75 && L('Un IRPF muy alto', 'A very high income tax')],
       text: 'Varios grandes patrimonios trasladan su residencia fiscal al extranjero. La patronal alerta de un éxodo.',
       fx: 'investment -0.05, wealthy -0.08, growth -0.01', turns: 6, revenue: -2 },
     { id: 'taxEvasion', title: 'Filtración de cuentas en paraísos fiscales', local: '',
       chance: (st) => Math.max(0, 0.55 - st.pol('taxFraud')) * 0.25,
-      why: (st) => [st.pol('taxFraud') < 0.5 && 'Poca lucha contra el fraude fiscal'],
+      why: (st) => [st.pol('taxFraud') < 0.5 && L('Poca lucha contra el fraude fiscal', 'Weak action against tax fraud')],
       text: 'Una filtración destapa a miles de españoles con dinero oculto en el extranjero, entre ellos empresarios y futbolistas.',
       choices: [
         { label: 'Contratar 2.000 inspectores', desc: 'Ir a por el dinero.', policy: ['taxFraud', 0.15], cost: 0.3, fx: 'workers 0.06, wealthy -0.08', turns: 6 },
@@ -977,6 +1029,43 @@
       chance: (st) => (st.quarter === 3 ? 0.08 * (0.5 + st.sims.climate) : 0),
       text: 'Miles de muertes tras semanas por encima de 40 °C. Los hospitales se desbordan.',
       fx: 'pensioners -0.1, health -0.03, environmentalists -0.05', turns: 3 },
+    // Las promesas de la derecha también tienen consecuencias
+    { id: 'harvestShortage', title: 'Faltan temporeros para la cosecha', local: '',
+      chance: (st) => (st.pol('remigration') > 0.3 ? 0.06 + st.pol('remigration') * 0.12 : 0) * (st.quarter === 2 || st.quarter === 3 ? 1.5 : 0.6) * (1.2 - st.pol('originHiring')),
+      why: (st) => [st.pol('remigration') > 0.3 && L('Las expulsiones han vaciado el campo de mano de obra', 'Deportations have drained the farms of workers'), st.pol('originHiring') < 0.4 && L('Apenas se contrata en origen', 'Little hiring in workers\' home countries')],
+      text: 'La fruta se pudre en los árboles de Huelva y Lleida. Las cooperativas dicen que faltan decenas de miles de trabajadores desde que empezaron las expulsiones.',
+      choices: [
+        { label: 'Contratación en origen urgente', desc: 'Visados de temporada pactados con Marruecos, Senegal y Colombia.', policy: ['originHiring', 0.2], fx: 'farmers 0.12, patriots -0.06, immigration 0.02', turns: 6 },
+        { label: 'Que contraten a parados españoles', desc: 'Ligar el paro a aceptar trabajos en el campo.', fx: 'farmers -0.15, unemployed -0.08, growth -0.01', turns: 6 },
+      ] },
+    { id: 'euInfringement', title: 'Bruselas expedienta a España', local: '',
+      chance: (st) => (st.pol('nationalPreference') > 0.3 ? 0.05 + st.pol('nationalPreference') * 0.12 : 0) + (st.pol('remigration') > 0.7 ? 0.04 : 0),
+      why: (st) => [st.pol('nationalPreference') > 0.3 && L('La prioridad nacional choca con el derecho europeo', 'National preference clashes with EU law'), st.pol('remigration') > 0.7 && L('Expulsiones masivas', 'Mass deportations')],
+      text: 'La Comisión Europea abre un procedimiento contra España por discriminar a residentes extranjeros y amenaza con congelar fondos.',
+      choices: [
+        { label: 'Suavizar la prioridad nacional', desc: 'Rebajarla para cerrar el expediente. Voz Patriótica protesta.', policy: ['nationalPreference', -0.25], fx: 'patriots -0.1, investment 0.02', turns: 6 },
+        { label: 'Plantar cara a Bruselas', desc: '«España decide en España». Los mercados toman nota.', fx: 'riskPremium 0.03, investment -0.04, growth -0.01, patriots 0.08', turns: 8 },
+      ] },
+    { id: 'coalitionCrisis', title: 'Voz Patriótica amenaza con romper la coalición', local: '',
+      chance: (st) => (st.turn >= 4 && st.groupHappy.patriots < 0.45 ? 0.08 : 0) + (st.turn >= 6 && st.pol('remigration') < 0.3 ? 0.06 : 0),
+      why: (st) => [st.groupHappy.patriots < 0.45 && L('Los votantes patriotas están descontentos', 'Patriotic voters are unhappy'), st.pol('remigration') < 0.3 && L('La remigración no avanza', 'Remigration is going nowhere')],
+      text: 'El líder de Voz Patriótica da un ultimátum en el Congreso: o se cumple el pacto de gobierno, o sus ministros se van.',
+      choices: [
+        { label: 'Ceder: acelerar la remigración', desc: 'Más expulsiones y más medios para ejecutarlas.', policy: ['remigration', 0.2], fx: 'patriots 0.12, immigrants -0.12, secular -0.05', turns: 6 },
+        { label: 'Plantarse y gobernar desde el centro', desc: 'Arriesgarse a perder a tu socio.', capital: -8, fx: 'patriots -0.15, secular 0.04, everyone 0.02', turns: 8 },
+      ] },
+    { id: 'deportationStandoff', title: 'Los países de origen no aceptan los vuelos de expulsión', local: '',
+      chance: (st) => (st.pol('remigration') > 0.45 ? 0.1 : 0),
+      why: (st) => [L('Las expulsiones necesitan acuerdos de readmisión', 'Deportations need readmission agreements')],
+      text: 'Varios países se niegan a recibir los vuelos de deportación. Los centros de internamiento están al límite.',
+      choices: [
+        { label: 'Pagar acuerdos de readmisión', desc: '1.500 millones en ayuda al desarrollo a cambio de aceptar las expulsiones.', cost: 1.5, fx: 'immigration -0.02, patriots 0.04', turns: 6 },
+        { label: 'Presionar con los visados y el comercio', desc: 'Restringir visados a esos países hasta que cedan.', fx: 'investment -0.02, tourism -0.02, patriots 0.06', turns: 6 },
+      ] },
+    { id: 'firstStone', title: 'Primera piedra de un gran barrio de vivienda asequible', local: '',
+      chance: (st) => (st.pol('housingPlan') > 0.4 ? st.pol('housingPlan') * 0.12 : 0),
+      text: 'Arrancan las obras de miles de viviendas asequibles en suelo público. Hay colas para apuntarse a los sorteos.',
+      fx: 'youth 0.05, tenants 0.04, parents 0.02, growth 0.01', turns: 4 },
   ];
 
   /* ---------------------------------------------------------------
@@ -1101,15 +1190,80 @@
       healthOutsourcing: 0.45, bullfighting: 0.6, minimumIncome: 0.3, borderControl: 0.6, defence: 0.5, genderEquality: 0.45, languages: 0.35 });
   }
 
+  // Promesas con título en los dos idiomas: la partida guardada sobrevive a un cambio de idioma
+  const tt = (es, en) => ({ title: L(es, en), titleL: { es, en } });
+  // weight: en un programa largo, cada promesa pesa menos que una de campaña (ver keepPromise y breakPromise)
+  const promise = (id, es, en, demands, groups, extra) => Object.assign({ id, type: 'policies', demands, keep: false, groups, weight: extra && extra.keep ? 0.5 : 0.35 }, tt(es, en), extra || {});
+
+  // Elecciones generales del 29 de noviembre de 2026 (resultados provisionales)
+  const SEATS_2026 = { player: 132, PSD: 116, VP: 52, EC: 11, IP: 10, EA: 7, CL: 5, AeP: 4, CV: 3, PV: 3, BG: 3, UCan: 2, UFN: 2, CC: 0, EV: 0 };
+  function rightGovernment2026(X) {
+    Object.assign(X.playerDefaults, { name: 'Unión Conservadora', short: 'UC', color: '#1f5ea8', lr: 0.4, cen: 0.45, side: 'right' });
+    const i = X.parties.findIndex((p) => p.id === 'UC');
+    X.parties[i] = Object.assign({}, SOCIAL_DEMOCRAT_RIVAL, { partner: Object.assign({}, SOCIAL_DEMOCRAT_RIVAL.partner, { aff: -0.3 }) });
+    // Voz Patriótica entra en el Gobierno a cambio de su programa: sin él, su apoyo se enfría
+    Object.assign(X.parties.find((p) => p.id === 'VP').partner, { aff: 0.3, demands: [
+      ['remigration', 0.45, 0.25], ['borderControl', 0.75, 0.15], ['nationalPreference', 0.45, 0.15],
+      ['dialogue', 0.85, -0.3], ['regularisation', 0.6, -0.3], ['selfDetermination', 0.01, -0.8], ['catalanFiscal', 0.01, -0.5]] });
+    X.parties.find((p) => p.id === 'IP').partner.aff = -0.4;
+    X.parties.find((p) => p.id === 'CC').partner.aff = 0.15;
+    X.parties.push(
+      { id: 'UFN', name: 'Unión Foral Navarra', short: 'UFN', color: '#2b6cb0', lr: 0.45, cen: 0.4, regions: ['NAV'], target: 0.0045,
+        partner: { lrW: 0.6, cenW: 0.3, aff: 0.5, demands: [['dialogue', 0.85, -0.3]] } },
+      { id: 'AeP', name: 'Andalucía en Pie', short: 'AeP', color: '#3aa655', lr: -0.6, cen: -0.45, regions: ['AND'], target: 0.013,
+        partner: { lrW: 0.6, cenW: 0.25, aff: 0, demands: [['regionalFunding', 0.55, 0.15]] } },
+      { id: 'CV', name: 'Coalició Valenciana', short: 'CV', color: '#e07b22', lr: -0.5, cen: -0.5, regions: ['VAL'], target: 0.011,
+        partner: { lrW: 0.6, cenW: 0.25, aff: 0.05, demands: [['regionalFunding', 0.55, 0.2], ['languages', 0.45, 0.1]] } },
+    );
+  }
+
   S.presets = [
-    { id: 'reality', name: 'España hoy', local: '', year: 2027, difficulty: 'Normal',
-      desc: 'Un gobierno de centroizquierda en minoría, emergencia habitacional, turismo récord, deuda por encima del 100 % y un Congreso fragmentado.',
+    { id: 'elections2026', name: L('Elecciones de 2026', '2026 election'), local: '', year: 2027, difficulty: L('Normal', 'Normal'),
+      desc: L('El resultado real del 29 de noviembre de 2026: tu partido gana con 132 escaños y gobierna en coalición con Voz Patriótica (52) y Unión Foral Navarra (2). Heredas las leyes del Gobierno anterior y un programa que cumplir: un millón de viviendas, menos impuestos, remigración y mano dura.',
+        'The real result of 29 November 2026: your party wins 132 seats and governs in coalition with Voz Patriótica (52) and Unión Foral Navarra (2). You inherit the previous government\'s laws and a manifesto to deliver: a million new homes, lower taxes, remigration and a tough line on crime.'),
+      apply(X) {
+        rightGovernment2026(X);
+        X.initialSeats = SEATS_2026;
+        X.startCapital = 20; // luna de miel: un gobierno nuevo con mayoría
+        setPols(X, { dialogue: 0.85, regularisation: 0.45, memoryLaw: 0.6, languages: 0.6, rentControl: 0.5, minWage: 0.6, publicHousing: 0.35 });
+        setTargets(X, { player: 0.325, PSD: 0.298, VP: 0.148, IP: 0.052, EC: 0.035, EA: 0.016, CL: 0.016, PV: 0.009, BG: 0.0085, UCan: 0.005, CC: 0.006, EV: 0.002 });
+        // Con Voz Patriótica en el Gobierno, los nacionalistas y la izquierda regional votan en contra
+        ['EC', 'CL', 'PV', 'EA', 'BG', 'AeP', 'CV'].forEach((id) => { const p = X.parties.find((q) => q.id === id); if (p) p.partner.aff = -0.8; });
+        shiftMood(X, 0.02, ['patriots', 'wealthy', 'selfEmployed', 'catholics', 'pensioners']);
+        shiftMood(X, -0.03, ['immigrants', 'secular', 'feminists', 'catalanNat', 'basqueNat']);
+        X.openingNews = (st) => ({
+          title: L(`${st.player.leader} toma posesión como presidente del Gobierno`, `${st.player.leader} is sworn in as Prime Minister`),
+          text: L(`${st.player.name} ganó las elecciones del 29 de noviembre de 2026 y gobierna en coalición con Voz Patriótica y Unión Foral Navarra: 186 escaños de 350. El pacto de gobierno es tu hoja de ruta.`,
+            `${st.player.name} won the election of 29 November 2026 and governs in coalition with Voz Patriótica and Unión Foral Navarra: 186 of 350 seats. The coalition agreement is your roadmap.`),
+        });
+        // El programa electoral y el pacto de coalición: los objetivos de la legislatura
+        X.startPromises = [
+          promise('homes', 'Un millón de viviendas en la legislatura', 'A million new homes this term', [['housingPlan', 0.66, 'min']], 'youth 0.08, tenants 0.08, parents 0.04'),
+          promise('cutTax', 'Bajar el IRPF', 'Cut income tax', [['incomeTax', 0.4, 'max']], 'wealthy 0.06, selfEmployed 0.05, workers 0.03, everyone 0.02'),
+          promise('squat', 'Desalojar a los okupas en 24 horas', 'Evict squatters within 24 hours', [['squatting', 0.75, 'min']], 'pensioners 0.05, wealthy 0.05, patriots 0.03'),
+          promise('freelance', 'Cuota cero para los nuevos autónomos', 'Zero social-security fee for new self-employed', [['zeroQuota', 0.25, 'min']], 'selfEmployed 0.08, youth 0.03'),
+          promise('nuclear', 'Alargar la vida de las nucleares', 'Keep the nuclear plants open', [['nuclearPhaseout', 0.2, 'max']], 'wealthy 0.03, selfEmployed 0.03, environmentalists -0.05'),
+          promise('amnesty', 'Acabar con las cesiones al independentismo', 'End the concessions to the separatists', [['dialogue', 0.25, 'max']], 'patriots 0.08, catalanNat -0.06'),
+          promise('memory', 'Derogar la Ley de Memoria Democrática', 'Repeal the Democratic Memory Law', [['memoryLaw', 0, 'off']], 'patriots 0.05, catholics 0.03, secular -0.05'),
+          Object.assign({ id: 'deficit', type: 'deficit', below: 0.025, keep: false, weight: 0.35, groups: 'wealthy 0.04, selfEmployed 0.03' }, tt('Bajar el déficit del 2,5 % del PIB', 'Get the deficit below 2.5% of GDP')),
+          promise('pensions', 'Las pensiones subirán con el IPC', 'Pensions will rise with inflation', [['pensions', 0.6, 'min']], 'pensioners 0.12', { keep: true }),
+          promise('noReferendum', 'Nunca habrá un referéndum de independencia', 'There will never be an independence referendum', [['selfDetermination', 0, 'off']], 'patriots 0.06', { keep: true }),
+          promise('remigration', 'Remigración: expulsar a todos los inmigrantes ilegales', 'Remigration: deport every illegal immigrant', [['remigration', 0.5, 'min']], 'patriots 0.12, immigrants -0.12', { by: 'VP' }),
+          promise('natPref', 'Prioridad nacional en la vivienda y las ayudas', 'National preference in housing and benefits', [['nationalPreference', 0.5, 'min']], 'patriots 0.08, immigrants -0.08', { by: 'VP' }),
+          promise('borders', 'Blindar las fronteras', 'Seal the borders', [['borderControl', 0.8, 'min']], 'patriots 0.08, immigrants -0.05', { by: 'VP' }),
+          promise('noAmnestyPapers', 'Acabar con la regularización masiva', 'End the mass regularisation of migrants', [['regularisation', 0, 'off']], 'patriots 0.06, immigrants -0.08', { by: 'VP' }),
+          promise('agencies', 'Cerrar chiringuitos: recortar altos cargos y organismos', 'Close the quangos: cut political appointees and agencies', [['publicAgencies', 0.25, 'max']], 'selfEmployed 0.03, patriots 0.03, publicSector -0.04', { by: 'VP' }),
+        ];
+      } },
+    { id: 'reality', name: L('Gobierno progresista', 'Progressive government'), local: '', year: 2027, difficulty: L('Normal', 'Normal'),
+      desc: L('Lo que pudo ser: un gobierno de centroizquierda en minoría, emergencia habitacional, turismo récord, deuda por encima del 100 % y un Congreso fragmentado.',
+        'What might have been: a minority centre-left government, a housing emergency, record tourism, debt above 100% and a fragmented Congress.'),
       apply() {} },
-    { id: 'majority', name: 'Mayoría absoluta', local: '', year: 2027, difficulty: 'Fácil',
-      desc: 'La misma España, pero con mayoría absoluta. Sin socios a los que contentar y sin nadie a quien culpar.',
+    { id: 'majority', name: L('Mayoría absoluta', 'Absolute majority'), local: '', year: 2027, difficulty: L('Fácil', 'Easy'),
+      desc: L('Un gobierno de centroizquierda con mayoría absoluta. Sin socios a los que contentar y sin nadie a quien culpar.', 'A centre-left government with an absolute majority. No partners to keep happy and no one else to blame.'),
       apply(X) { setTargets(X, { player: 0.44, UC: 0.26, VP: 0.1, IP: 0.09, CC: 0.01 }); shiftMood(X, 0.03); } },
-    { id: 'boom2006', name: 'La burbuja', local: '', year: 2006, difficulty: 'Engañosamente fácil',
-      desc: 'Grúas por todas partes, crecimiento fuerte, superávit e inmigración récord. La vivienda está disparada y se acerca la crisis financiera mundial.',
+    { id: 'boom2006', name: L('La burbuja', 'The bubble'), local: '', year: 2006, difficulty: L('Engañosamente fácil', 'Deceptively easy'),
+      desc: L('Grúas por todas partes, crecimiento fuerte, superávit e inmigración récord. La vivienda está disparada y se acerca la crisis financiera mundial.', 'Cranes everywhere, strong growth, a surplus and record immigration. House prices are soaring and the global financial crisis is coming.'),
       apply(X) {
         X.startYear = 2006; X.gdp0 = 985; X.debt0 = 385; X.targetDeficit0 = -0.02; X.revenueShare0 = 0.4; X.effRate0 = 0.04;
         setSims(X, { growth: 0.72, unemployment: 0.28, inflation: 0.4, investment: 0.7, productivity: 0.32, precarity: 0.85, tourism: 0.45, energy: 0.3,
@@ -1124,8 +1278,8 @@
         setTargets(X, { player: 0.43, UC: 0.38, VP: 0.003, IP: 0.05, CC: 0.002, EC: 0.025, CL: 0.032, PV: 0.016, EA: 0.003, BG: 0.008, UCan: 0.009, EV: 0.001 });
         shiftMood(X, 0.05);
       } },
-    { id: 'crisis2012', name: 'La Gran Recesión', local: '', year: 2012, difficulty: 'Muy difícil',
-      desc: 'Un gobierno de centroderecha con mayoría absoluta hereda un paro altísimo, un déficit enorme, una crisis bancaria y la prima de riesgo disparada.',
+    { id: 'crisis2012', name: L('La Gran Recesión', 'The Great Recession'), local: '', year: 2012, difficulty: L('Muy difícil', 'Very hard'),
+      desc: L('Un gobierno de centroderecha con mayoría absoluta hereda un paro altísimo, un déficit enorme, una crisis bancaria y la prima de riesgo disparada.', 'A centre-right government with an absolute majority inherits sky-high unemployment, a huge deficit, a banking crisis and a soaring risk premium.'),
       apply(X) {
         rightWingGovernment(X);
         X.startYear = 2012; X.gdp0 = 1040; X.debt0 = 890; X.targetDeficit0 = 0.07; X.revenueShare0 = 0.37; X.effRate0 = 0.036;
@@ -1140,8 +1294,8 @@
         shiftMood(X, -0.03);
         shiftMood(X, -0.05, ['youth', 'unemployed', 'workers', 'tenants']);
       } },
-    { id: 'proces2017', name: 'El procés', local: '', year: 2017, difficulty: 'Difícil',
-      desc: 'Un gobierno de centroderecha en minoría. La Generalitat prepara un referéndum ilegal, el paro sigue alto y cuatro partidos se reparten el voto.',
+    { id: 'proces2017', name: L('El procés', 'The procés'), local: '', year: 2017, difficulty: L('Difícil', 'Hard'),
+      desc: L('Un gobierno de centroderecha en minoría. La Generalitat prepara un referéndum ilegal, el paro sigue alto y cuatro partidos se reparten el voto.', 'A minority centre-right government. The Catalan government is preparing an illegal referendum, unemployment is still high and four parties split the vote.'),
       apply(X) {
         rightWingGovernment(X);
         X.startYear = 2017; X.gdp0 = 1160; X.debt0 = 1145; X.targetDeficit0 = 0.03; X.revenueShare0 = 0.38; X.effRate0 = 0.027;
@@ -1153,8 +1307,8 @@
         setTargets(X, { player: 0.33, PSD: 0.226, IP: 0.21, CC: 0.13, VP: 0.002, EC: 0.026, CL: 0.02, PV: 0.012, EA: 0.008, BG: 0.003, UCan: 0.003, EV: 0.001 });
         shiftMood(X, -0.04, ['catalanNat', 'patriots']);
       } },
-    { id: 'random', name: 'España aleatoria', local: '', year: 2027, difficulty: 'Desconocida',
-      desc: 'Un país generado al azar: la economía, las cuentas, el ánimo de los votantes, el Parlamento e incluso tu ideología.',
+    { id: 'random', name: L('España aleatoria', 'Random Spain'), local: '', year: 2027, difficulty: L('Desconocida', 'Unknown'),
+      desc: L('Un país generado al azar: la economía, las cuentas, el ánimo de los votantes, el Parlamento e incluso tu ideología.', 'A randomly generated country: the economy, the public finances, voters\' mood, Parliament and even your ideology.'),
       apply(X, rnd) {
         const j = (base, spread, lo = 0.05, hi = 0.95) => Math.max(lo, Math.min(hi, base + (rnd() - 0.5) * 2 * spread));
         if (rnd() < 0.5) rightWingGovernment(X);
@@ -1183,16 +1337,16 @@
    * ------------------------------------------------------------- */
   S.positions = {
     lr: [
-      { id: 'left', name: 'Izquierda', lr: -0.65, party: { name: 'Alternativa Social', short: 'AS', color: '#b0233a' }, desc: 'Cambio económico profundo: impuestos a la riqueza, empresas públicas y sindicatos fuertes.' },
-      { id: 'centreLeft', name: 'Centroizquierda', lr: -0.3, party: { name: 'Movimiento Progresista', short: 'MP', color: '#d7263d' }, desc: 'Socialdemocracia: Estado del bienestar, derechos laborales y reformas graduales.' },
-      { id: 'centre', name: 'Centro', lr: 0, party: { name: 'Partido del Centro', short: 'PDC', color: '#e89f00' }, desc: 'Pragmatismo liberal: prudencia fiscal con conciencia social.' },
-      { id: 'centreRight', name: 'Centroderecha', lr: 0.4, party: { name: 'Alianza Liberal', short: 'AL', color: '#1f5ea8' }, desc: 'Liberal-conservador: menos impuestos, apoyo a la empresa y valores tradicionales.' },
-      { id: 'right', name: 'Derecha', lr: 0.72, party: { name: 'Nación y Libertad', short: 'NyL', color: '#2a4d8f' }, desc: 'Conservadurismo nacional: mano dura con la delincuencia y la inmigración e impuestos bajos.' },
+      { id: 'left', name: L('Izquierda', 'Left'), lr: -0.65, party: { name: 'Alternativa Social', short: 'AS', color: '#b0233a' }, desc: L('Cambio económico profundo: impuestos a la riqueza, empresas públicas y sindicatos fuertes.', 'Deep economic change: wealth taxes, public companies and strong unions.') },
+      { id: 'centreLeft', name: L('Centroizquierda', 'Centre-left'), lr: -0.3, party: { name: 'Movimiento Progresista', short: 'MP', color: '#d7263d' }, desc: L('Socialdemocracia: Estado del bienestar, derechos laborales y reformas graduales.', 'Social democracy: the welfare state, workers\' rights and gradual reform.') },
+      { id: 'centre', name: L('Centro', 'Centre'), lr: 0, party: { name: 'Partido del Centro', short: 'PDC', color: '#e89f00' }, desc: L('Pragmatismo liberal: prudencia fiscal con conciencia social.', 'Liberal pragmatism: fiscal prudence with a social conscience.') },
+      { id: 'centreRight', name: L('Centroderecha', 'Centre-right'), lr: 0.4, party: { name: 'Alianza Liberal', short: 'AL', color: '#1f5ea8' }, desc: L('Liberal-conservador: menos impuestos, apoyo a la empresa y valores tradicionales.', 'Liberal-conservative: lower taxes, support for business and traditional values.') },
+      { id: 'right', name: L('Derecha', 'Right'), lr: 0.72, party: { name: 'Nación y Libertad', short: 'NyL', color: '#2a4d8f' }, desc: L('Conservadurismo nacional: mano dura con la delincuencia y la inmigración e impuestos bajos.', 'National conservatism: tough on crime and immigration, and low taxes.') },
     ],
     cen: [
-      { id: 'devolution', name: 'Autonomista', cen: -0.45, desc: 'Más poder y dinero para las comunidades; diálogo con Cataluña.' },
-      { id: 'balanced', name: 'Equilibrado', cen: null, desc: 'Defender el Estado de las autonomías tal como es.' },
-      { id: 'centralist', name: 'Centralista', cen: 0.75, desc: 'Una sola nación: más poder para el Gobierno central.' },
+      { id: 'devolution', name: L('Autonomista', 'Pro-devolution'), cen: -0.45, desc: L('Más poder y dinero para las comunidades; diálogo con Cataluña.', 'More power and money for the regions; dialogue with Catalonia.') },
+      { id: 'balanced', name: L('Equilibrado', 'Balanced'), cen: null, desc: L('Defender el Estado de las autonomías tal como es.', 'Defend the system of regional autonomy as it stands.') },
+      { id: 'centralist', name: L('Centralista', 'Centralist'), cen: 0.75, desc: L('Una sola nación: más poder para el Gobierno central.', 'One nation: more power for the central government.') },
     ],
   };
 
@@ -1248,8 +1402,8 @@
 
   S.adaptToEra = function (X) {
     if (X.startYear < 2023) {
-      Object.assign(X.sims.automation, { name: 'Automatización', local: '', unit: 'robots y software en la economía',
-        desc: 'Los robots y el software se extienden por fábricas y oficinas: sube la productividad, pero desaparecen algunos empleos.' });
+      Object.assign(X.sims.automation, { name: L('Automatización', 'Automation'), local: '', unit: L('robots y software en la economía', 'robots and software in the economy'),
+        desc: L('Los robots y el software se extienden por fábricas y oficinas: sube la productividad, pero desaparecen algunos empleos.', 'Robots and software spread through factories and offices: productivity rises, but some jobs disappear.') });
     }
   };
 
@@ -1257,60 +1411,62 @@
    * GOALS (per scenario) & MILESTONES
    *   goal: { title, sim, below|above } | { deficitBelow } | { debtBelow } | { approvalAbove } | { win: true }
    * ------------------------------------------------------------- */
+  const WIN = () => ({ id: 'win', title: L('Ganar las próximas elecciones generales', 'Win the next general election'), win: true });
   S.defaultGoals = [
-    { id: 'rent', title: 'Bajar el alquiler del 35 % de los ingresos', sim: 'housing', below: 35 / 55 },
-    { id: 'jobs', title: 'Bajar el paro del 8 %', sim: 'unemployment', below: 8 / 30 },
-    { id: 'deficit', title: 'Bajar el déficit del 2 %', deficitBelow: 0.02 },
-    { id: 'win', title: 'Ganar las próximas elecciones generales', win: true },
+    { id: 'rent', title: L('Bajar el alquiler del 35 % de los ingresos', 'Get rent below 35% of income'), sim: 'housing', below: 35 / 55 },
+    { id: 'jobs', title: L('Bajar el paro del 8 %', 'Get unemployment below 8%'), sim: 'unemployment', below: 8 / 30 },
+    { id: 'deficit', title: L('Bajar el déficit del 2 %', 'Get the deficit below 2%'), deficitBelow: 0.02 },
+    WIN(),
   ];
   const goalsFor = {
+    elections2026: [WIN()],
     majority: [
-      { id: 'rent', title: 'Bajar el alquiler del 33 % de los ingresos', sim: 'housing', below: 33 / 55 },
-      { id: 'jobs', title: 'Bajar el paro del 7,5 %', sim: 'unemployment', below: 7.5 / 30 },
-      { id: 'debt', title: 'Bajar la deuda del 95 % del PIB', debtBelow: 0.95 },
-      { id: 'win', title: 'Ganar las próximas elecciones generales', win: true },
+      { id: 'rent', title: L('Bajar el alquiler del 33 % de los ingresos', 'Get rent below 33% of income'), sim: 'housing', below: 33 / 55 },
+      { id: 'jobs', title: L('Bajar el paro del 7,5 %', 'Get unemployment below 7.5%'), sim: 'unemployment', below: 7.5 / 30 },
+      { id: 'debt', title: L('Bajar la deuda del 95 % del PIB', 'Get debt below 95% of GDP'), debtBelow: 0.95 },
+      WIN(),
     ],
     boom2006: [
-      { id: 'rent', title: 'Enfriar la vivienda: alquiler por debajo del 40 % de los ingresos', sim: 'housing', below: 40 / 55 },
-      { id: 'renew', title: 'Renovables por encima del 40 % de la electricidad', sim: 'renewables', above: 0.4 },
-      { id: 'prod', title: 'Subir el índice de innovación a 45 puntos', sim: 'productivity', above: 0.45 },
-      { id: 'win', title: 'Ganar las próximas elecciones generales', win: true },
+      { id: 'rent', title: L('Enfriar la vivienda: alquiler por debajo del 40 % de los ingresos', 'Cool the housing market: rent below 40% of income'), sim: 'housing', below: 40 / 55 },
+      { id: 'renew', title: L('Renovables por encima del 40 % de la electricidad', 'Renewables above 40% of electricity'), sim: 'renewables', above: 0.4 },
+      { id: 'prod', title: L('Subir el índice de innovación a 45 puntos', 'Raise the innovation index to 45 points'), sim: 'productivity', above: 0.45 },
+      WIN(),
     ],
     crisis2012: [
-      { id: 'jobs', title: 'Bajar el paro del 18 %', sim: 'unemployment', below: 18 / 30 },
-      { id: 'rp', title: 'Bajar la prima de riesgo de 150 puntos', sim: 'riskPremium', below: 150 / 600 },
-      { id: 'deficit', title: 'Bajar el déficit del 3 %', deficitBelow: 0.03 },
-      { id: 'win', title: 'Ganar las próximas elecciones generales', win: true },
+      { id: 'jobs', title: L('Bajar el paro del 18 %', 'Get unemployment below 18%'), sim: 'unemployment', below: 18 / 30 },
+      { id: 'rp', title: L('Bajar la prima de riesgo de 150 puntos', 'Get the risk premium below 150 points'), sim: 'riskPremium', below: 150 / 600 },
+      { id: 'deficit', title: L('Bajar el déficit del 3 %', 'Get the deficit below 3%'), deficitBelow: 0.03 },
+      WIN(),
     ],
     proces2017: [
-      { id: 'tension', title: 'Bajar el apoyo a la independencia del 40 %', sim: 'tension', below: 0.5 },
-      { id: 'jobs', title: 'Bajar el paro del 13 %', sim: 'unemployment', below: 13 / 30 },
-      { id: 'win', title: 'Ganar las próximas elecciones generales', win: true },
+      { id: 'tension', title: L('Bajar el apoyo a la independencia del 40 %', 'Get support for independence below 40%'), sim: 'tension', below: 0.5 },
+      { id: 'jobs', title: L('Bajar el paro del 13 %', 'Get unemployment below 13%'), sim: 'unemployment', below: 13 / 30 },
+      WIN(),
     ],
     random: [
-      { id: 'approval', title: 'Subir la aprobación por encima del 50 %', approvalAbove: 0.5 },
-      { id: 'deficit', title: 'Bajar el déficit del 3 %', deficitBelow: 0.03 },
-      { id: 'win', title: 'Ganar las próximas elecciones generales', win: true },
+      { id: 'approval', title: L('Subir la aprobación por encima del 50 %', 'Raise approval above 50%'), approvalAbove: 0.5 },
+      { id: 'deficit', title: L('Bajar el déficit del 3 %', 'Get the deficit below 3%'), deficitBelow: 0.03 },
+      WIN(),
     ],
   };
   S.goalsForPreset = (id) => goalsFor[id] || S.defaultGoals;
 
   // One-off milestones, celebrated the first time they happen
   S.milestones = [
-    { id: 'u10', title: 'El paro baja del 10 %', test: (c) => c.sims.unemployment < 10 / 30 },
-    { id: 'u8', title: 'El paro baja del 8 %', test: (c) => c.sims.unemployment < 8 / 30 },
-    { id: 'u6', title: 'El paro baja del 6 %: casi pleno empleo', test: (c) => c.sims.unemployment < 6 / 30 },
-    { id: 'def3', title: 'El déficit vuelve por debajo del 3 %', test: (c) => c.deficit < 0.03 },
-    { id: 'surplus', title: 'Superávit presupuestario', test: (c) => c.deficit < 0 },
-    { id: 'debt100', title: 'La deuda baja del 100 % del PIB', test: (c) => c.debt < 1 },
-    { id: 'debt80', title: 'La deuda baja del 80 % del PIB', test: (c) => c.debt < 0.8 },
-    { id: 'rent35', title: 'El alquiler baja del 35 % de los ingresos', test: (c) => c.sims.housing < 35 / 55 },
-    { id: 'growth3', title: 'La economía crece por encima del 3 %', test: (c) => c.sims.growth > 0.6 },
-    { id: 'rp50', title: 'Prima de riesgo por debajo de 50 puntos', test: (c) => c.sims.riskPremium < 50 / 600 },
-    { id: 'renew70', title: 'Las renovables superan el 70 % de la electricidad', test: (c) => c.sims.renewables > 0.7 },
-    { id: 'births', title: 'La natalidad vuelve a superar 1,3 hijos por mujer', test: (c) => c.sims.birthrate > 0.36 },
-    { id: 'clean', title: 'La transparencia supera los 70 puntos', test: (c) => c.sims.corruption < 0.3 },
-    { id: 'approval50', title: 'La aprobación supera el 50 %', test: (c) => c.approval > 0.5 },
+    { id: 'u10', title: L('El paro baja del 10 %', 'Unemployment falls below 10%'), test: (c) => c.sims.unemployment < 10 / 30 },
+    { id: 'u8', title: L('El paro baja del 8 %', 'Unemployment falls below 8%'), test: (c) => c.sims.unemployment < 8 / 30 },
+    { id: 'u6', title: L('El paro baja del 6 %: casi pleno empleo', 'Unemployment falls below 6%: almost full employment'), test: (c) => c.sims.unemployment < 6 / 30 },
+    { id: 'def3', title: L('El déficit vuelve por debajo del 3 %', 'The deficit is back below 3%'), test: (c) => c.deficit < 0.03 },
+    { id: 'surplus', title: L('Superávit presupuestario', 'Budget surplus'), test: (c) => c.deficit < 0 },
+    { id: 'debt100', title: L('La deuda baja del 100 % del PIB', 'Debt falls below 100% of GDP'), test: (c) => c.debt < 1 },
+    { id: 'debt80', title: L('La deuda baja del 80 % del PIB', 'Debt falls below 80% of GDP'), test: (c) => c.debt < 0.8 },
+    { id: 'rent35', title: L('El alquiler baja del 35 % de los ingresos', 'Rent falls below 35% of income'), test: (c) => c.sims.housing < 35 / 55 },
+    { id: 'growth3', title: L('La economía crece por encima del 3 %', 'The economy grows faster than 3%'), test: (c) => c.sims.growth > 0.6 },
+    { id: 'rp50', title: L('Prima de riesgo por debajo de 50 puntos', 'Risk premium below 50 points'), test: (c) => c.sims.riskPremium < 50 / 600 },
+    { id: 'renew70', title: L('Las renovables superan el 70 % de la electricidad', 'Renewables pass 70% of electricity'), test: (c) => c.sims.renewables > 0.7 },
+    { id: 'births', title: L('La natalidad vuelve a superar 1,3 hijos por mujer', 'The birth rate is back above 1.3 children per woman'), test: (c) => c.sims.birthrate > 0.36 },
+    { id: 'clean', title: L('La transparencia supera los 70 puntos', 'Transparency passes 70 points'), test: (c) => c.sims.corruption < 0.3 },
+    { id: 'approval50', title: L('La aprobación supera el 50 %', 'Approval passes 50%'), test: (c) => c.approval > 0.5 },
   ];
 
   /* ---------------------------------------------------------------
@@ -1319,46 +1475,55 @@
    *   keep: true  = a pledge you must not break during the term
    *   keep: false = a target you must reach before the next election
    *   groups: who it appeals to (and who it annoys)
+   *   Titles are stored in both languages (titleL) so a saved game can switch language.
    * ------------------------------------------------------------- */
   const pv = (st, id) => (st.policies[id].active ? st.policies[id].v : 0);
-  const simTarget = (id, sim, delta, title, groups, minNow) => (st, S) => {
+  const simTarget = (id, sim, delta, es, en, groups, minNow) => (st, S) => {
     const cur = st.sims[sim];
     if (minNow != null && (delta < 0 ? cur < minNow : cur > minNow)) return null;
     const t = Math.max(0.02, Math.min(0.98, cur + delta));
     const p = { id, type: 'sim', sim, keep: false, groups };
     if (delta < 0) p.below = t; else p.above = t;
-    p.title = title(S.sims[sim].fmt(t));
-    return p;
+    const v = S.sims[sim].fmt(t);
+    return Object.assign(p, tt(es(v), en(v)));
   };
-  const polTarget = (id, pol, target, title, groups) => (st) => {
+  const polTarget = (id, pol, target, es, en, groups) => (st) => {
     const t = typeof target === 'function' ? target(pv(st, pol)) : target;
     if (t == null || pv(st, pol) >= t) return null;
-    return { id, type: 'policies', demands: [[pol, Math.min(1, t), 'min']], keep: false, title: typeof title === 'function' ? title(t) : title, groups };
+    const T = (f) => (typeof f === 'function' ? f(t) : f);
+    return Object.assign({ id, type: 'policies', demands: [[pol, Math.min(1, t), 'min']], keep: false, groups }, tt(T(es), T(en)));
   };
+  const euros = (t) => Math.round(800 + t * 700);
   S.promiseCatalog = [
-    simTarget('jobs', 'unemployment', -2.5 / 30, (t) => `Bajar el paro al ${t}`, 'workers 0.05, unemployed 0.12, youth 0.05', 6 / 30),
-    simTarget('rents', 'housing', -4 / 55, (t) => `Bajar el alquiler al ${t} de los ingresos`, 'tenants 0.12, youth 0.08'),
-    simTarget('waits', 'health', 0.07, (t) => `Reducir la espera quirúrgica a ${t}`, 'pensioners 0.08, everyone 0.02'),
-    simTarget('green', 'renewables', 0.08, (t) => `Subir las renovables al ${t} de la electricidad`, 'environmentalists 0.1, youth 0.03'),
-    simTarget('crime', 'crime', -0.05, (t) => `Reducir la criminalidad a ${t}`, 'pensioners 0.05, patriots 0.05, parents 0.03'),
-    simTarget('tension', 'tension', -0.1, (t) => `Bajar el apoyo a la independencia al ${t}`, 'patriots 0.07, catalanNat -0.04', 0.35),
+    simTarget('jobs', 'unemployment', -2.5 / 30, (t) => `Bajar el paro al ${t}`, (t) => `Cut unemployment to ${t}`, 'workers 0.05, unemployed 0.12, youth 0.05', 6 / 30),
+    simTarget('rents', 'housing', -4 / 55, (t) => `Bajar el alquiler al ${t} de los ingresos`, (t) => `Cut rent to ${t} of income`, 'tenants 0.12, youth 0.08'),
+    simTarget('waits', 'health', 0.07, (t) => `Reducir la espera quirúrgica a ${t}`, (t) => `Cut surgical waiting times to ${t}`, 'pensioners 0.08, everyone 0.02'),
+    simTarget('green', 'renewables', 0.08, (t) => `Subir las renovables al ${t} de la electricidad`, (t) => `Raise renewables to ${t} of electricity`, 'environmentalists 0.1, youth 0.03'),
+    simTarget('crime', 'crime', -0.05, (t) => `Reducir la criminalidad a ${t}`, (t) => `Cut crime to ${t}`, 'pensioners 0.05, patriots 0.05, parents 0.03'),
+    simTarget('tension', 'tension', -0.1, (t) => `Bajar el apoyo a la independencia al ${t}`, (t) => `Cut support for independence to ${t}`, 'patriots 0.07, catalanNat -0.04', 0.35),
     (st) => {
       const d = st.lastBudget.deficit / st.gdp;
       if (d < 0.01) return null;
       const t = Math.max(0.005, d - 0.015);
-      return { id: 'deficit', type: 'deficit', below: t, keep: false, title: `Bajar el déficit al ${(t * 100).toFixed(1).replace('.', ',')} % del PIB`, groups: 'wealthy 0.05, selfEmployed 0.04, pensioners 0.02' };
+      const es = (t * 100).toFixed(1).replace('.', ','), en = (t * 100).toFixed(1);
+      return Object.assign({ id: 'deficit', type: 'deficit', below: t, keep: false, groups: 'wealthy 0.05, selfEmployed 0.04, pensioners 0.02' }, tt(`Bajar el déficit al ${es} % del PIB`, `Cut the deficit to ${en}% of GDP`));
     },
-    polTarget('minWage', 'minWage', (v) => (v < 0.9 ? Math.min(1, v + 0.12) : null), (t) => `Subir el salario mínimo a ${Math.round(800 + t * 700)} €`, 'workers 0.08, lowIncome 0.08, selfEmployed -0.04'),
-    polTarget('housing', 'publicHousing', (v) => Math.max(0.6, v + 0.25), 'Construir vivienda pública a gran escala', 'tenants 0.1, youth 0.06'),
-    polTarget('childcare', 'childcare', 0.75, 'Escuela infantil gratuita para todos', 'parents 0.1, feminists 0.04'),
-    polTarget('hours', 'workWeek', 0.5, 'Reducir la jornada laboral', 'workers 0.09, selfEmployed -0.05'),
-    polTarget('borders', 'borderControl', (v) => Math.max(0.7, v + 0.2), 'Recuperar el control de las fronteras', 'patriots 0.1, immigrants -0.06'),
-    polTarget('catalonia', 'catalanFiscal', 0.3, 'Un nuevo modelo de financiación para Cataluña', 'catalanNat 0.12, patriots -0.06'),
-    (st) => (pv(st, 'pensions') >= 0.6 ? { id: 'pensions', type: 'policies', demands: [['pensions', 0.6, 'min']], keep: true, title: 'Las pensiones siempre subirán con el IPC', groups: 'pensioners 0.12' } : null),
-    (st) => ({ id: 'noTax', type: 'policies', demands: [['incomeTax', pv(st, 'incomeTax'), 'max'], ['vat', pv(st, 'vat'), 'max']], keep: true, title: 'Ni una subida del IRPF ni del IVA', groups: 'selfEmployed 0.06, wealthy 0.06, everyone 0.02' }),
-    (st) => (pv(st, 'incomeTax') > 0.25 ? { id: 'cutTax', type: 'policies', demands: [['incomeTax', pv(st, 'incomeTax') - 0.1, 'max']], keep: false, title: 'Bajar el IRPF', groups: 'wealthy 0.08, selfEmployed 0.06, everyone 0.02' } : null),
-    (st) => (!st.policies.selfDetermination.active ? { id: 'noReferendum', type: 'policies', demands: [['selfDetermination', 0, 'off']], keep: true, title: 'Nunca habrá un referéndum de independencia', groups: 'patriots 0.1, catalanNat -0.05' } : null),
+    polTarget('minWage', 'minWage', (v) => (v < 0.9 ? Math.min(1, v + 0.12) : null), (t) => `Subir el salario mínimo a ${euros(t)} €`, (t) => `Raise the minimum wage to €${euros(t)}`, 'workers 0.08, lowIncome 0.08, selfEmployed -0.04'),
+    polTarget('housing', 'publicHousing', (v) => Math.max(0.6, v + 0.25), 'Construir vivienda pública a gran escala', 'Build public housing on a large scale', 'tenants 0.1, youth 0.06'),
+    polTarget('homes', 'housingPlan', (v) => (v < 0.66 ? 0.66 : null), 'Un millón de viviendas en la legislatura', 'A million new homes this term', 'youth 0.08, tenants 0.08, parents 0.04'),
+    polTarget('childcare', 'childcare', 0.75, 'Escuela infantil gratuita para todos', 'Free nursery places for everyone', 'parents 0.1, feminists 0.04'),
+    polTarget('hours', 'workWeek', 0.5, 'Reducir la jornada laboral', 'Shorten the working week', 'workers 0.09, selfEmployed -0.05'),
+    polTarget('borders', 'borderControl', (v) => Math.max(0.7, v + 0.2), 'Recuperar el control de las fronteras', 'Take back control of the borders', 'patriots 0.1, immigrants -0.06'),
+    polTarget('remigration', 'remigration', (v) => (v < 0.5 ? 0.5 : null), 'Remigración: expulsar a todos los inmigrantes ilegales', 'Remigration: deport every illegal immigrant', 'patriots 0.12, immigrants -0.12'),
+    polTarget('squat', 'squatting', 0.75, 'Desalojar a los okupas en 24 horas', 'Evict squatters within 24 hours', 'pensioners 0.05, wealthy 0.05, patriots 0.03'),
+    polTarget('reoffend', 'repeatOffenders', 0.5, 'Cárcel para los multirreincidentes', 'Prison for repeat offenders', 'pensioners 0.05, patriots 0.05, parents 0.02'),
+    polTarget('catalonia', 'catalanFiscal', 0.3, 'Un nuevo modelo de financiación para Cataluña', 'A new funding deal for Catalonia', 'catalanNat 0.12, patriots -0.06'),
+    (st) => (pv(st, 'pensions') >= 0.6 ? Object.assign({ id: 'pensions', type: 'policies', demands: [['pensions', 0.6, 'min']], keep: true, groups: 'pensioners 0.12' }, tt('Las pensiones siempre subirán con el IPC', 'Pensions will always rise with inflation')) : null),
+    (st) => Object.assign({ id: 'noTax', type: 'policies', demands: [['incomeTax', pv(st, 'incomeTax'), 'max'], ['vat', pv(st, 'vat'), 'max']], keep: true, groups: 'selfEmployed 0.06, wealthy 0.06, everyone 0.02' }, tt('Ni una subida del IRPF ni del IVA', 'No rise in income tax or VAT')),
+    (st) => (pv(st, 'incomeTax') > 0.25 ? Object.assign({ id: 'cutTax', type: 'policies', demands: [['incomeTax', pv(st, 'incomeTax') - 0.1, 'max']], keep: false, groups: 'wealthy 0.08, selfEmployed 0.06, everyone 0.02' }, tt('Bajar el IRPF', 'Cut income tax')) : null),
+    (st) => (!st.policies.selfDetermination.active ? Object.assign({ id: 'noReferendum', type: 'policies', demands: [['selfDetermination', 0, 'off']], keep: true, groups: 'patriots 0.1, catalanNat -0.05' }, tt('Nunca habrá un referéndum de independencia', 'There will never be an independence referendum')) : null),
   ];
+
 
 
   G.SCENARIOS = G.SCENARIOS || {};
