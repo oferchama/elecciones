@@ -144,18 +144,12 @@
   // ── Reacciones a cambios concretos de política ──────────────
   // [quién, texto]; quién = grupo de votantes, extra o medio
   const POLICY = X.POLICY || {
-    housingPlan: {
-      up: [['youth', 'Plan de vivienda: 250.000 pisos al año, dicen. Yo con que me toque uno me conformo. Bueno, y con poder pagarlo.'],
-        ['economista', 'Un millón de viviendas en cuatro años. Hilo sobre cuántas grúas hacen falta para eso 🧵 (spoiler: todas)']],
-      down: [['tenants', 'Recortan el plan de vivienda. El millón de pisos se queda en maqueta.']],
-    },
     squatting: { up: [['pensioners', 'Por fin una ley contra los okupas. Mi vecina tenía miedo de irse al pueblo en verano.'], ['secular', 'Ley antiokupación. Hay muchísimos más pisos vacíos que okupados, pero el titular es el titular.']] },
     remigration: {
       up: [['immigrants', 'Remigración, lo llaman. Llevo diez años cotizando aquí. ¿Adónde me van a «remigrar»?'], ['patriots', 'Por fin. Quien viene a delinquir, a su casa. Ni un paso atrás. 🇪🇸']],
       down: [['patriots', 'Frenan las expulsiones. Prometieron mano dura y nos dan mano blanda.']],
     },
     nationalPreference: { up: [['immigrants', 'Prioridad nacional. Pago los mismos impuestos que mi vecino, pero en la lista de espera voy detrás. Muy europeo todo.'], ['patriots', 'Los españoles, primero. Así de simple.']] },
-    zeroQuota: { up: [['selfEmployed', 'Cuota cero para empezar. Si me lo dicen hace cinco años, igual no cierro la persiana dos veces.']] },
     unionSubsidies: { down: [['workers', 'Recortan a los sindicatos. Ya veremos quién negocia mi convenio la próxima vez.'], ['patriots', 'Se acabaron las mariscadas sindicales con dinero público.']] },
     publicAgencies: { down: [['selfEmployed', 'Cierran chiringuitos. Ya era hora: yo pago la cuota y ellos tenían asesores de asesores.'], ['publicSector', 'Recortan organismos. Lo que nadie cuenta es quién va a hacer ahora ese trabajo.']] },
     repeatOffenders: { up: [['pensioners', 'Cárcel para los multirreincidentes. Al que me robó el bolso tres veces ya lo conocía todo el barrio.']] },
@@ -371,7 +365,12 @@
     rnd: { up: [['economista', 'Más dinero en I+D. Mi gráfico favorito, por fin con una línea que sube y no es la deuda. Hilo 🧵']] },
     freeTrade: { up: [['farmers', 'Nuevo acuerdo de libre comercio. Me compiten con naranjas que vienen de la otra punta del mundo. Bonito.']] },
     foreignBuyers: { up: [['tenants', 'Impuesto a compradores extranjeros. Igual mi barrio deja de estar en venta en tres idiomas.']] },
-    landReform: { up: [['economista', 'Nueva Ley del Suelo. Por si alguien tenía dudas: el precio de la vivienda va del suelo. Literal.']] },
+    landReform: {
+      up: [['economista', 'Nueva Ley del Suelo. Por si alguien tenía dudas: el precio de la vivienda va del suelo. Literal.'],
+        ['youth', 'Liberalizan el suelo: un millón de pisos, dicen. Yo con que me toque uno me conformo. Bueno, y con poder pagarlo.'],
+        ['environmentalists', 'Ley del Suelo nueva. Ya están midiendo con regla el último pinar que quedaba junto a la playa.']],
+      down: [['tenants', 'Vuelven a restringir el suelo. Lo de construir más pisos se queda en maqueta.']],
+    },
     integration: { up: [['immigrants', 'Más dinero para integración. Clases de castellano para mi madre. Ya pide el pan sin señalar.']] },
     publicEnergy: { up: [['cronica', 'El Gobierno crea una eléctrica pública. ¿Te bajará la factura? Lo que dicen los expertos te sorprenderá.']] },
     longTermCare: { up: [['pensioners', 'Más dinero para la dependencia. Mi vecina lleva tres años esperando su ayuda. Que lleguen a tiempo, por favor.']] },

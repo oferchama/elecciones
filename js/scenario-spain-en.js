@@ -156,7 +156,7 @@
     memoryLaw: ['Democratic Memory Law', 'Exhuming victims of the Civil War and Franco regime, and removing Francoist symbols.', ['Repealed', 'Minimal', 'Normal', 'Expanded', 'Truth commission']],
     emptyHomesTax: ['Empty homes tax', 'Taxing empty homes so their owners rent them out or sell.', ['Symbolic', 'Light', 'Moderate', 'Heavy', 'Confiscatory']],
     foreignBuyers: ['Tax on foreign buyers', 'A surcharge on homes bought by non-EU non-residents.', ['10%', '25%', '50%', '75%', '100%']],
-    landReform: ['Land Law', 'How easy it is to rezone land and build. More supply makes housing cheaper over time, at the cost of the landscape and a risk of corruption.', ['Very restrictive', 'Restrictive', 'Balanced', 'Permissive', 'Build anywhere']],
+    landReform: ['Land Law', 'How easy it is to rezone land and build. More supply makes housing cheaper over time and boosts construction, at the cost of the landscape and a risk of corruption.', ['Very restrictive', 'Restrictive', 'Balanced', 'Permissive', 'Build anywhere']],
     aiStrategy: ['Artificial intelligence strategy', 'Public supercomputing, AI research and digital skills.', ['None', 'Basic', 'Moderate', 'Ambitious', 'World leader']],
     retraining: ['Job training', 'Apprenticeships and retraining for the unemployed and workers displaced by automation.', ['Minimal', 'Basic', 'Moderate', 'Broad', 'Universal']],
     freeTrade: ['Free-trade agreements', 'Stance on EU trade deals: good for exporters and consumers, feared by farmers.', ['Protectionist', 'Cautious', 'Favourable', 'Champion', 'Unconditional']],
@@ -166,18 +166,16 @@
     remoteWork: ['Rural remote work', 'Grants and tax breaks for people who move to a village to work remotely.', ['Pilot', 'Small', 'Moderate', 'Large', 'Nationwide']],
     selfDetermination: ['Agreed referendum', 'A legal, agreed vote on Catalan independence. It eases tension, but outrages much of Spain.', ['Consultative', 'Reinforced consultative', 'Binding with a qualified majority', 'Binding', 'Binding by simple majority']],
     greenHydrogen: ['Green hydrogen and storage', 'Batteries, pumped storage and hydrogen to store solar power and stabilise the grid.', ['Pilots', 'Small', 'Moderate', 'Large', 'Massive']],
-    // Programmes of the right (2026)
-    housingPlan: ['Affordable housing plan', 'Public land for private developers, public-private partnerships, guarantees and less red tape to build affordable homes. At 250,000 homes a year you reach a million in one term.'],
-    squatting: ['Anti-squatting law', 'Fast-track evictions from occupied homes and tougher penalties for squatting. Security for owners to some; a minor problem turned into a banner to others.', ['Slow civil courts', 'Fast-track trials', 'Eviction within 48 hours', 'Eviction within 24 hours', 'Immediate eviction']],
-    remigration: ['Remigration', 'Deporting immigrants who commit crimes and those without papers, and paying for those who want to go back. Voz Patriótica\'s flagship promise. It leaves gaps on farms, building sites, in hospitality and care.', ['Serious offenders only', 'Offenders and repeat offenders', 'Everyone without papers', 'Mass deportations', 'Large-scale forced return']],
-    nationalPreference: ['National preference', 'Putting Spaniards first for social housing, benefits and public jobs. Critics call it discriminatory and contrary to EU law.', ['Symbolic', 'In social housing', 'In housing and benefits', 'In all public services', 'Spaniards only']],
-    zeroQuota: ['Zero fee for new self-employed', 'New self-employed workers pay no social-security fee for a period.', ['6 months', '1 year', '2 years', '3 years', 'Always on low incomes']],
-    unionSubsidies: ['Subsidies for unions and employers', 'Public money for trade unions and business associations for their role in social dialogue. Voz Patriótica wants to scrap it.', ['None', 'Minimal', 'Normal', 'Generous', 'Very generous']],
-    publicAgencies: ['Political appointees, advisers and agencies', 'Ministries, advisers, public companies and foundations. The right promises to close the "quangos"; cutting saves money, but some capacity is lost.', ['Cut to the bone', 'Austere', 'Normal', 'Plentiful', 'Bloated']],
-    repeatOffenders: ['Repeat-offender reform', 'Prison for people who commit petty theft and minor crimes again and again.', ['Minor aggravating factor', 'Longer sentences', 'Prison for repeat offenders', 'Zero tolerance', 'Iron fist']],
+    // Immigration, security, the state and values
+    squatting: ['Anti-squatting law', 'Fast-track evictions from occupied homes and tougher penalties for squatting. It reassures owners, who rent out with less fear; critics say the problem is small and that it leaves vulnerable families with nowhere to go.', ['Slow civil courts', 'Fast-track trials', 'Eviction within 48 hours', 'Eviction within 24 hours', 'Immediate eviction']],
+    remigration: ['Deportations and return', 'Deporting immigrants who commit crimes or have no papers, and paying for those who want to go home. Immigration falls and rents ease a little, but farms, building sites, hospitality and care run short of workers, and those services get dearer.', ['Serious offenders only', 'Offenders and repeat offenders', 'Everyone without papers', 'Mass deportations', 'Large-scale forced return']],
+    nationalPreference: ['National preference', 'Putting Spaniards first for social housing, benefits and public jobs. It saves money and appeals to many low-income nationals, but pushes foreign residents who work and pay in into poverty, and clashes with EU law.', ['Symbolic', 'In social housing', 'In housing and benefits', 'In all public services', 'Spaniards only']],
+    unionSubsidies: ['Subsidies for unions and employers', 'Public money for trade unions and business associations for their role in social dialogue and collective bargaining. Without it, bargaining weakens and wages lose some of their strength.', ['None', 'Minimal', 'Normal', 'Generous', 'Very generous']],
+    publicAgencies: ['Political appointees, advisers and agencies', 'Ministries, advisers, public companies and foundations. Cutting them saves money and reduces patronage, but some management capacity is lost.', ['Cut to the bone', 'Austere', 'Normal', 'Plentiful', 'Bloated']],
+    repeatOffenders: ['Repeat-offender reform', 'Prison for people who commit petty theft and minor crimes again and again. It needs more prison places.', ['Minor aggravating factor', 'Longer sentences', 'Prison for repeat offenders', 'Zero tolerance', 'Iron fist']],
     parentalPin: ['Parental veto', 'Letting parents veto school talks and activities on sexuality, gender and values.', ['Information only', 'Consent for talks', 'Parental veto', 'Broad veto', 'Curriculum agreed with families']],
     burkaBan: ['Burqa and niqab ban', 'Banning face-covering veils.', ['In public buildings', 'In government and schools', 'In the street', 'With fines', 'With heavy fines']],
-    judicialReform: ['Depoliticise the judiciary council', 'Letting judges themselves elect most of the General Council of the Judiciary, instead of Congress and the Senate.', ['Party quotas', 'Half by judges', 'Majority by judges', 'Almost all by judges', 'Judges only']],
+    judicialReform: ['Judges elect the judiciary council', 'Letting judges themselves elect most of the General Council of the Judiciary, instead of Congress and the Senate. More independence from the parties; critics fear a more self-serving judiciary.', ['Party quotas', 'Half by judges', 'Majority by judges', 'Almost all by judges', 'Judges only']],
     originHiring: ['Hiring in countries of origin', 'Legal, orderly immigration: contracts signed in the home country for farming, construction and care.', ['Minimal', 'Seasonal workers', 'By sector', 'Broad', 'Main route in']],
   };
 
@@ -243,12 +241,12 @@
     harvestShortage: ['Not enough hands for the harvest', 'Fruit rots on the trees in Huelva and Lleida. Cooperatives say tens of thousands of workers have been missing since the deportations began.',
       [['Emergency hiring abroad', 'Seasonal visas agreed with Morocco, Senegal and Colombia.'], ['Make Spanish jobseekers take the work', 'Tie unemployment benefit to accepting farm jobs.']]],
     euInfringement: ['Brussels opens a case against Spain', 'The European Commission opens infringement proceedings against Spain for discriminating against foreign residents and threatens to freeze funds.',
-      [['Water down national preference', 'Scale it back to close the case. Voz Patriótica protests.'], ['Stand up to Brussels', '"Spain decides in Spain." The markets take note.']]],
+      [['Water down national preference', 'Scale it back to close the case. The most patriotic voters protest.'], ['Stand up to Brussels', '"Spain decides in Spain." The markets take note.']]],
     coalitionCrisis: ['Voz Patriótica threatens to break the coalition', 'Voz Patriótica\'s leader issues an ultimatum in Congress: either the coalition agreement is honoured or its ministers walk out.',
       [['Give in: speed up remigration', 'More deportations and more resources to carry them out.'], ['Hold firm and govern from the centre', 'Risk losing your partner.']]],
     deportationStandoff: ['Countries of origin refuse the deportation flights', 'Several countries refuse to accept deportation flights. Detention centres are at their limit.',
       [['Pay for readmission agreements', '€1.5bn in development aid in exchange for accepting returns.'], ['Squeeze them with visas and trade', 'Restrict visas for those countries until they give in.']]],
-    firstStone: ['Ground broken on a large affordable-housing estate', 'Work begins on thousands of affordable homes on public land. People queue to enter the ballots.'],
+    firstStone: ['Work starts on a big new neighbourhood', 'Building begins on thousands of homes on newly rezoned land. People queue to see the show flats.'],
   };
 
   Object.entries(SIMS).forEach(([id, [name, unit, desc]]) => { const s = S.sims[id]; if (s) Object.assign(s, { name, unit, desc }); });

@@ -116,18 +116,12 @@
   };
 
   const POLICY = {
-    housingPlan: {
-      up: [['youth', 'Housing plan: 250,000 flats a year, they say. I\'d settle for getting one. And being able to afford it.'],
-        ['economista', 'A million homes in four years. Thread on how many cranes that takes 🧵 (spoiler: all of them)']],
-      down: [['tenants', 'They cut the housing plan. The million flats stay a scale model.']],
-    },
     squatting: { up: [['pensioners', 'Finally a law against squatters. My neighbour was scared to go to the village for the summer.'], ['secular', 'Anti-squatting law. There are far more empty flats than squatted ones, but a headline is a headline.']] },
     remigration: {
       up: [['immigrants', 'Remigration, they call it. I have paid into the system here for ten years. Where exactly are they "remigrating" me to?'], ['patriots', 'Finally. If you come here to commit crimes, you go home. Not one step back. 🇪🇸']],
       down: [['patriots', 'They are slowing down the deportations. They promised an iron fist and gave us a velvet glove.']],
     },
     nationalPreference: { up: [['immigrants', 'National preference. I pay the same taxes as my neighbour, but I go to the back of the waiting list. Very European.'], ['patriots', 'Spaniards first. As simple as that.']] },
-    zeroQuota: { up: [['selfEmployed', 'Zero fee to get started. If they\'d done this five years ago, maybe I wouldn\'t have shut up shop twice.']] },
     unionSubsidies: { down: [['workers', 'They are cutting the unions. Let\'s see who negotiates my contract next time.'], ['patriots', 'No more union seafood banquets on the public purse.']] },
     publicAgencies: { down: [['selfEmployed', 'They are closing the quangos. About time: I pay my fees and they had advisers for the advisers.'], ['publicSector', 'They are cutting agencies. Nobody says who is going to do that work now.']] },
     repeatOffenders: { up: [['pensioners', 'Prison for repeat offenders. The man who snatched my handbag three times was known to the whole neighbourhood.']] },
@@ -342,7 +336,12 @@
     rnd: { up: [['economista', 'More money for R&D. My favourite chart, finally with a line going up that isn\'t the debt. Thread 🧵']] },
     freeTrade: { up: [['farmers', 'New free-trade deal. I\'m competing with oranges from the other side of the world. Lovely.']] },
     foreignBuyers: { up: [['tenants', 'Tax on foreign buyers. Maybe my neighbourhood will stop being for sale in three languages.']] },
-    landReform: { up: [['economista', 'New Land Law. In case anyone doubted it: house prices start from the ground up. Literally.']] },
+    landReform: {
+      up: [['economista', 'New Land Law. In case anyone doubted it: house prices start from the ground up. Literally.'],
+        ['youth', 'They are freeing up land: a million flats, they say. I would settle for getting one. And being able to afford it.'],
+        ['environmentalists', 'New Land Law. They are already measuring up the last pine wood left by the beach.']],
+      down: [['tenants', 'Land rules are tightened again. Building more flats stays a scale model.']],
+    },
     integration: { up: [['immigrants', 'More money for integration. Spanish classes for my mum. She now orders bread without pointing.']] },
     publicEnergy: { up: [['cronica', 'The government creates a public power company. Will it lower your bill? What the experts say will surprise you.']] },
     longTermCare: { up: [['pensioners', 'More money for long-term care. My neighbour has waited three years for her help. Please let it arrive in time.']] },

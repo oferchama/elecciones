@@ -797,11 +797,6 @@
     if (!ui.draft || ui.draft.id !== id) ui.draft = { id, active: cur.active, v: cur.v };
     const d = ui.draft;
     const cat = S.policyCats[p.cat];
-    const partnerNotes = S.parties.filter((pt) => (pt.partner.demands || []).some((x) => x[0] === id)).map((pt) => {
-      const dem = pt.partner.demands.find((x) => x[0] === id);
-      const seats = st.seats[pt.id] || 0;
-      return `<div class="note ${dem[2] < 0 ? 'bad' : ''}"><b>${esc(pt.name)}</b> (${seats} ${L('escaños', 'seats')}) ${dem[2] > 0 ? L(`exige «${esc(E.levelLabel(p, dem[1]))}» o más para apoyarte.`, `wants “${esc(E.levelLabel(p, dem[1]))}” or more to back you.`) : L('te retirará su apoyo si la aplicas.', 'will withdraw its support if you go further.')}</div>`;
-    }).join('');
     return `
       <div class="dr-head">${drawerNav()}
         <div class="eyebrow">${esc(cat.name)}</div>
@@ -817,9 +812,32 @@
           ${p.levels ? `<div class="ticks">${p.levels.map((l) => `<span>${esc(l)}</span>`).join('')}</div>` : ''}
           <div class="row wrap" id="pol-actions">${policyActions(id)}</div>
         </div>
-        ${partnerNotes ? `<div class="demands">${partnerNotes}</div>` : ''}
+        <div id="pol-commit">${commitments(id)}</div>
         <div id="pol-effects">${policyEffects(id)}</div>
       </div>`;
+  }
+
+  // Promesas y exigencias de los socios que dependen de esta política, comprobadas con el nivel del control
+  function commitments(id) {
+    const p = M.policyById[id], d = ui.draft;
+    const need = (t, dir) => (dir === 'off' ? L('que no esté vigente', 'not in force') : dir === 'max'
+      ? L(`«${esc(E.levelLabel(p, t))}» o menos`, `“${esc(E.levelLabel(p, t))}” or lower`)
+      : L(`«${esc(E.levelLabel(p, t))}» o más`, `“${esc(E.levelLabel(p, t))}” or higher`));
+    const row = (ok, who, what) => `<div class="note ${ok ? 'good' : 'bad'}"><b>${ok ? '✓' : '✗'} ${who}</b> · ${what}</div>`;
+    const rows = [];
+    (st.promises || []).filter((pr) => pr.status === 'open' && pr.type === 'policies').forEach((pr) => {
+      pr.demands.filter((x) => x[0] === id).forEach(([, t, dir]) => {
+        rows.push(row(E.levelMeets(p, d.active, d.v, t, dir), `${pr.keep ? L('Compromiso', 'Pledge') : L('Promesa', 'Promise')}: ${esc(ptitle(pr))}`, `${L('necesita', 'needs')} ${need(t, dir)}`));
+      });
+    });
+    S.parties.forEach((pt) => (pt.partner.demands || []).filter((x) => x[0] === id).forEach(([, t, bonus]) => {
+      const seats = st.seats[pt.id] || 0;
+      if (!seats) return;
+      const who = `${esc(pt.name)} (${seats} ${L('escaños', 'seats')})`;
+      if (bonus > 0) rows.push(row(E.levelMeets(p, d.active, d.v, t, 'min'), who, L(`te apoya más con ${need(t, 'min')}`, `backs you more with ${need(t, 'min')}`)));
+      else rows.push(row(E.levelMeets(p, d.active, d.v, t, 'max'), who, L(`te retira apoyo por encima de «${esc(E.levelLabel(p, t))}»`, `withdraws support above “${esc(E.levelLabel(p, t))}”`)));
+    }));
+    return rows.length ? `<div class="demands">${rows.join('')}</div>` : '';
   }
 
   function policyLive(id) {
@@ -1443,6 +1461,7 @@
     if (t.dataset.input === 'policy-v' && ui.draft) {
       ui.draft.v = +t.value / 100;
       $('#pol-live').innerHTML = policyLive(ui.draft.id);
+      $('#pol-commit').innerHTML = commitments(ui.draft.id);
       $('#pol-actions').innerHTML = policyActions(ui.draft.id);
       $('#pol-effects').innerHTML = policyEffects(ui.draft.id);
     }

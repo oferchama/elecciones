@@ -385,11 +385,12 @@
     if (cenPen > 0.25) reasons.push({ ok: false, text: L(`Te ven demasiado ${pos.cen > party.cen ? 'centralista' : 'autonomista'}`, `They see you as too ${pos.cen > party.cen ? 'centralist' : 'pro-devolution'}`) });
     if ((pr.aff || 0) <= -0.3) reasons.push({ ok: false, text: L('Profundamente hostiles a tu partido', 'Deeply hostile to your party') });
     (pr.demands || []).forEach(([pid, thr, bonus]) => {
-      const v = polVal(st, pid);
       const pol = model(S).policyById[pid];
-      if (bonus > 0 && v >= thr) { score += bonus; reasons.push({ ok: true, text: L(`${pol.name}: «${levelLabel(pol, thr)}» o más`, `${pol.name}: “${levelLabel(pol, thr)}” or more`) }); }
+      if (!pol) return;
+      const ps = st.policies[pid];
+      if (bonus > 0 && levelMeets(pol, ps.active, ps.v, thr, 'min')) { score += bonus; reasons.push({ ok: true, text: L(`${pol.name}: «${levelLabel(pol, thr)}» o más`, `${pol.name}: “${levelLabel(pol, thr)}” or more`) }); }
       else if (bonus > 0) reasons.push({ ok: false, text: L(`Exige ${pol.name}: «${levelLabel(pol, thr)}» o más`, `Demands ${pol.name}: “${levelLabel(pol, thr)}” or more`) });
-      if (bonus < 0 && v > thr) { score += bonus; reasons.push({ ok: false, text: L(`Rechaza: ${pol.name}`, `Rejects: ${pol.name}`) }); }
+      if (bonus < 0 && !levelMeets(pol, ps.active, ps.v, thr, 'max')) { score += bonus; reasons.push({ ok: false, text: L(`Rechaza: ${pol.name}`, `Rejects: ${pol.name}`) }); }
     });
     const vote = score >= 0.5 ? 'yes' : score >= 0.2 ? 'abstain' : 'no';
     return { score, vote, reasons };
@@ -432,6 +433,19 @@
     if (p.fmtLevel) return p.fmtLevel(v);
     const L = p.levels || (G.L || ((a) => a))(['Muy bajo', 'Bajo', 'Moderado', 'Alto', 'Muy alto'], ['Very low', 'Low', 'Moderate', 'High', 'Very high']);
     return L[Math.min(L.length - 1, Math.floor(v * L.length * 0.9999))];
+  }
+  // Does a policy level meet a target? Policies with named levels compare by the level shown on the
+  // slider, so «Estricto» always satisfies a demand for «Estricto» or more, whatever the exact value.
+  function levelIndex(p, v) {
+    const n = (p.levels || [0, 0, 0, 0, 0]).length;
+    return Math.min(n - 1, Math.floor(v * n * 0.9999));
+  }
+  function levelMeets(p, active, v, target, dir) {
+    if (dir === 'off') return !active;
+    const x = active ? v : 0;
+    if (dir === 'max') return p && !p.fmtLevel ? levelIndex(p, x) <= levelIndex(p, target) : x <= target + 1e-6;
+    if (!active && target > 0) return false;
+    return p && !p.fmtLevel ? levelIndex(p, x) >= levelIndex(p, target) : x >= target - 1e-6;
   }
 
   // ── Macro-economy: who earns what (tax bases) ──────────────
@@ -885,6 +899,7 @@
     return {
       sims: st.sims, groupHappy: st.groupHappy, situations: st.situations, turn: st.turn,
       quarter: st.quarter, year: st.year, pol: (id) => polVal(st, id),
+      inGov: (id) => (S.coalitionPartners || []).includes(id), // a partner in a coalition government
     };
   }
 
@@ -1015,12 +1030,12 @@
     return result;
   }
 
-  function demandMet(st, d) {
+  function demandMet(st, d, S) {
     const [pid, target, dir] = d;
-    const v = polVal(st, pid);
-    if (dir === 'off') return !st.policies[pid].active;
-    if (dir === 'max') return v <= target + 1e-6;
-    return v >= target - 1e-6;
+    const ps = st.policies[pid];
+    if (!ps) return false;
+    const p = S ? model(S).policyById[pid] : null;
+    return levelMeets(p, ps.active, ps.v, target, dir);
   }
   function winRewards(st, S, report, result) {
     (st.goals || []).forEach((g) => { if (g.win && !(st.goalsDone || {})[g.id]) completeGoal(st, report, g); });
@@ -1034,8 +1049,9 @@
     if (p.type === 'sim') { const v = st.sims[p.sim]; return { met: p.below != null ? v < p.below : v > p.above, now: S.sims[p.sim].fmt(v), target: S.sims[p.sim].fmt(p.below != null ? p.below : p.above) }; }
     if (p.type === 'deficit') return { met: c.deficit < p.below, now: fmtPct(c.deficit), target: fmtPct(p.below) };
     if (p.type === 'policies') {
-      const met = p.demands.every((d) => demandMet(st, d));
       const pol = model(S).policyById[p.demands[0][0]];
+      if (!pol) return { met: false, now: '–', target: '–' };
+      const met = p.demands.every((d) => demandMet(st, d, S));
       const off = L('No vigente', 'Not in force');
       return { met, now: st.policies[pol.id].active ? levelLabel(pol, st.policies[pol.id].v) : off, target: p.demands[0][2] === 'off' ? off : (p.demands[0][2] === 'max' ? '≤ ' : '') + levelLabel(pol, p.demands[0][1]) };
     }
@@ -1399,7 +1415,7 @@
   G.Engine = {
     newGame, step, restore, serialise, applyPolicy, changeCost, budget, policyBudget, runVote, seatsFrom,
     investiture, partyStance, perceivedPosition, alternativeGovernment, playerPosition, explain, outputs, previewGroups,
-    resolveDilemma, callSnapElection, levelLabel, model, allParties, partyName, polVal, clamp, parseFx,
+    resolveDilemma, callSnapElection, levelLabel, levelMeets, model, allParties, partyName, polVal, clamp, parseFx,
     dhondt, campaignOptions, launchCampaign, promiseCheck, wageDrivers, goalStatus, policyAvailable, voteFlows, deriveScenario, computeMacro, labourShareDrivers, TAX_BASES, eventRisks, TAX_RAISE_MULT, sizeDrivers, groupMults, electionAnalysis, causeDelta, activeEvents,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
