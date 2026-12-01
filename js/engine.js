@@ -660,7 +660,15 @@
 
   function restore(S, saved) {
     const st = JSON.parse(JSON.stringify(saved));
+    // Saved games may refer to policies that no longer exist
+    const known = model(S).policyById;
+    let dropped = false;
+    Object.keys(st.policies || {}).forEach((id) => { if (!known[id]) { delete st.policies[id]; dropped = true; } });
+    ['changes', 'lastChanges'].forEach((k) => { if (st[k]) st[k] = st[k].filter((c) => known[c.id]); });
+    if (st.changedThisTurn) st.changedThisTurn = st.changedThisTurn.filter((id) => known[id]);
+    if (st.promises) st.promises = st.promises.filter((p) => p.type !== 'policies' || (p.demands = p.demands.filter((d) => known[d[0]])).length);
     st._voters = generateVoters(S, st.seed);
+    if (dropped) st.lastBudget = budget(st, S);
     return st;
   }
   function serialise(st) {
@@ -711,7 +719,7 @@
     const p = model(S).policyById[id];
     const cur = st.policies[id];
     let mult = st.difficulty === 'easy' ? 0.75 : st.difficulty === 'hard' ? 1.25 : 1;
-    const isTax = p.cat === 'tax' && p.budget && p.budget[0] === 'rev' && !p.popularTax;
+    const isTax = (p.cat === 'tax' || p.tax) && p.budget && p.budget[0] === 'rev' && !p.popularTax;
     if (!cur.active && active) return Math.ceil(p.intro * mult * (isTax ? 1.5 : 1));
     if (isTax && active && v > cur.v) mult *= TAX_RAISE_MULT; // voters hate tax rises
     if (cur.active && !active) return Math.ceil(p.intro * 0.6 * mult);

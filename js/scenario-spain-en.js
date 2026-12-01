@@ -45,9 +45,9 @@
     migrationPressure: ['Migration pressure', 'crises in other countries', 'Conflict, drought and economic crises elsewhere push people towards Spain.'],
     automation: ['AI and automation', 'AI adoption in the economy', 'AI and robots arrive in offices and factories: productivity rises, but some jobs disappear.'],
     euFunds: ['EU funds', 'European money arriving', 'EU money for investment and recovery.'],
-    realWage: ['Purchasing power', 'change in purchasing power', 'What the average wage buys after inflation.'],
-    debtRatio: ['Debt / GDP', 'of GDP', 'Public debt as a share of GDP.'],
-    deficitRatio: ['Deficit / GDP', 'of GDP', 'Public deficit.'],
+    realWage: ['Average wage', 'change in purchasing power', 'What the average wage buys after inflation.'],
+    debtRatio: ['Public debt', 'of GDP', 'Public debt as a share of GDP.'],
+    deficitRatio: ['Deficit', 'of GDP', 'Public deficit.'],
   };
 
   const GROUPS = {
@@ -115,7 +115,7 @@
     education: ['Public education', 'Public schools and universities.', LV.funded],
     charterSchools: ['Charter schools', 'Private schools, mostly religious, funded by the state.', ['Abolished', 'Reduced', 'Normal', 'Expanded', 'Dominant']],
     grants: ['Student grants', 'Grants for students from poorer families.', ['Minimal', 'Basic', 'Moderate', 'Generous', 'Free university']],
-    civilService: ['Public employment', 'Number and pay of public employees.', ['Shrunk', 'Small', 'Moderate', 'Large', 'Very large']],
+    civilService: ['Public employment', 'Staff and pay across government: civil servants, political appointees, advisers, agencies and state companies. Cutting it saves money and some patronage, but services get worse.', ['Shrunk', 'Small', 'Moderate', 'Large', 'Very large']],
     publicTransport: ['Public transport', 'Commuter rail, buses and discounted passes.', ['Minimal', 'Basic', 'Good', 'Subsidised', 'Free']],
     infrastructureInv: ['Rail and roads', 'High-speed rail, motorways and rail corridors.', ['Maintenance', 'Low', 'Moderate', 'High', 'Massive']],
     broadband: ['Rural connectivity', 'Broadband in villages so people can work from the interior.', ['None', 'Basic', 'Moderate', 'Extensive', 'Universal']],
@@ -133,7 +133,7 @@
     dialogue: ['Territorial dialogue', 'Negotiating tables, pardons and amnesty for the independence movement.', ['Confrontation', 'Coolness', 'Negotiation', 'Pardons', 'Full amnesty']],
     languages: ['Co-official languages', 'Promoting Catalan, Basque and Galician in institutions, schools and the EU.', ['Spanish only', 'Tolerated', 'Promoted', 'Prioritised', 'Full equality']],
     recentralisation: ['Recentralisation (Article 155)', 'State control over regional governments that defy the law.', ['Warnings', 'Audits', 'Intervention', 'Direct rule', 'Autonomy suspended']],
-    ruralPlan: ['Demographic challenge plan', 'Tax breaks, services and housing to repopulate the interior.', ['Symbolic', 'Small', 'Moderate', 'Large', 'Marshall Plan']],
+    ruralPlan: ['Demographic challenge plan', 'Tax breaks, services, housing and grants for people who move to a village, including remote workers, to repopulate the interior.', ['Symbolic', 'Small', 'Moderate', 'Large', 'Marshall Plan']],
     monarchy: ['Royal Household budget', 'Funding and presence of the Crown. A symbolic item with real political weight.', ['Austere', 'Tight', 'Normal', 'Generous', 'Lavish']],
     renewableSubsidy: ['Renewables plan', 'Auctions, grid and storage for solar and wind.', ['None', 'Low', 'Moderate', 'High', 'Maximum']],
     nuclearPhaseout: ['Nuclear phase-out', 'Timetable for closing the nuclear reactors.', ['Extend the plants', 'Slow', 'Planned', 'Accelerated', 'Immediate']],
@@ -163,7 +163,6 @@
     childcare: ['Free nurseries', 'Free places for children aged 0 to 3 so parents can keep working.', ['Minimal', 'Scarce', 'Moderate', 'Broad', 'Universal']],
     energyBonus: ['Social electricity discount', 'Discounts on electricity bills for vulnerable households.', ['None', 'Targeted', 'Moderate', 'Broad', 'Universal']],
     dentalCare: ['Public dentistry', 'Including dental care in public healthcare.', ['Children only', 'Basic', 'Moderate', 'Broad', 'Full coverage']],
-    remoteWork: ['Rural remote work', 'Grants and tax breaks for people who move to a village to work remotely.', ['Pilot', 'Small', 'Moderate', 'Large', 'Nationwide']],
     selfDetermination: ['Agreed referendum', 'A legal, agreed vote on Catalan independence. It eases tension, but outrages much of Spain.', ['Consultative', 'Reinforced consultative', 'Binding with a qualified majority', 'Binding', 'Binding by simple majority']],
     greenHydrogen: ['Green hydrogen and storage', 'Batteries, pumped storage and hydrogen to store solar power and stabilise the grid.', ['Pilots', 'Small', 'Moderate', 'Large', 'Massive']],
     // Immigration, security, the state and values
@@ -171,7 +170,6 @@
     remigration: ['Deportations and return', 'Deporting immigrants who commit crimes or have no papers, and paying for those who want to go home. Immigration falls and rents ease a little, but farms, building sites, hospitality and care run short of workers, and those services get dearer.', ['Serious offenders only', 'Offenders and repeat offenders', 'Everyone without papers', 'Mass deportations', 'Large-scale forced return']],
     nationalPreference: ['National preference', 'Putting Spaniards first for social housing, benefits and public jobs. It saves money and appeals to many low-income nationals, but pushes foreign residents who work and pay in into poverty, and clashes with EU law.', ['Symbolic', 'In social housing', 'In housing and benefits', 'In all public services', 'Spaniards only']],
     unionSubsidies: ['Subsidies for unions and employers', 'Public money for trade unions and business associations for their role in social dialogue and collective bargaining. Without it, bargaining weakens and wages lose some of their strength.', ['None', 'Minimal', 'Normal', 'Generous', 'Very generous']],
-    publicAgencies: ['Political appointees, advisers and agencies', 'Ministries, advisers, public companies and foundations. Cutting them saves money and reduces patronage, but some management capacity is lost.', ['Cut to the bone', 'Austere', 'Normal', 'Plentiful', 'Bloated']],
     repeatOffenders: ['Repeat-offender reform', 'Prison for people who commit petty theft and minor crimes again and again. It needs more prison places.', ['Minor aggravating factor', 'Longer sentences', 'Prison for repeat offenders', 'Zero tolerance', 'Iron fist']],
     parentalPin: ['Parental veto', 'Letting parents veto school talks and activities on sexuality, gender and values.', ['Information only', 'Consent for talks', 'Parental veto', 'Broad veto', 'Curriculum agreed with families']],
     burkaBan: ['Burqa and niqab ban', 'Banning face-covering veils.', ['In public buildings', 'In government and schools', 'In the street', 'With fines', 'With heavy fines']],

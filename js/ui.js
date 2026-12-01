@@ -11,7 +11,7 @@
   const SAVE_KEY = 'moncloa-save-v1';
 
   let st = null;
-  const ui = { tab: 'overview', drawer: null, draft: null, filter: '', queue: [], nav: [], navIdx: -1 };
+  const ui = { tab: 'overview', drawer: null, draft: null, filter: '', queue: [], nav: [], navIdx: -1, catOpen: {} };
 
   // ── Utilidades ──────────────────────────────────────────────
   const $ = (sel, el = document) => el.querySelector(sel);
@@ -97,7 +97,7 @@
       <div class="chip" data-action="tab" data-tab="parliament" title="${L('Tu intención de voto', 'Your voting intention')}"><span class="k">${L('Encuestas', 'Polls')}</span><span class="v">${pct(v.shares.player)} <span class="trend ${dp >= 0 ? 'good' : 'bad'}">${dp >= 0 ? '▲' : '▼'}</span></span></div>
       <div class="chip opt" data-action="tab" data-tab="voters"><span class="k">${L('Aprobación', 'Approval')}</span><span class="v">${pct(v.approval, 0)}</span></div>
       <div class="chip opt" data-action="tab" data-tab="news"><span class="k">${L('Puntos', 'Points')}</span><span class="v">${st.score || 0}</span></div>
-      <div class="chip" title="${L('Capital político', 'Political capital')}: +${nf(st.capitalIncome || 0)} ${L('por trimestre', 'per quarter')}"><span class="k">${L('Capital', 'Capital')}</span><span class="v">${Math.floor(st.capital)}</span></div>
+      <div class="chip" data-action="tab" data-tab="policies" title="${L('Capital político', 'Political capital')}: +${nf(st.capitalIncome || 0)} ${L('por trimestre', 'per quarter')}"><span class="k">${L('Capital', 'Capital')}</span><span class="v">${Math.floor(st.capital)}</span></div>
       <div class="chip opt" data-action="tab" data-tab="budget"><span class="k">${b.deficit >= 0 ? L('Déficit', 'Deficit') : L('Superávit', 'Surplus')}</span><span class="v ${b.deficit / st.gdp > 0.03 ? 'bad' : b.deficit < 0 ? 'good' : ''}">${eur(Math.abs(b.deficit))} <span class="sub">${pct(Math.abs(b.deficit) / st.gdp)}</span></span></div>
       <div class="chip opt" data-action="tab" data-tab="budget"><span class="k">${L('Deuda', 'Debt')}</span><span class="v">${pct(st.debt / st.gdp, 0)}</span></div>
       <div class="chip" data-action="tab" data-tab="parliament"><span class="k">${L('Elecciones', 'Election')}</span><span class="v ${left <= 2 ? 'warn' : ''}">${left <= 0 ? L('Ahora', 'Now') : left + L(' trim.', ' qtrs')}</span></div>`;
@@ -286,9 +286,8 @@
   function changesCard() {
     const now = st.changes || [];
     const real = now.filter((c) => c.from.active !== c.to.active || Math.abs(c.from.v - c.to.v) > 0.004);
-    const list = real.length ? real : (st.lastChanges || []);
+    const list = real;
     if (!list.length) return '';
-    const isNow = real.length > 0;
     const lvl = (p, x) => (x.active ? E.levelLabel(p, x.v) : L('No vigente', 'Not in force'));
     let totalBudget = 0, totalCap = 0;
     const rows = list.map((c) => {
@@ -309,7 +308,7 @@
         <td class="num small" data-label="${L('Capital', 'Capital')}">${c.cost}</td></tr>`;
     }).join('');
     return `<div class="card" style="margin-bottom:16px">
-      <div class="card-h"><h3>${isNow ? L('Cambios de este trimestre', 'Changes this quarter') : L('Cambios del trimestre pasado', 'Changes last quarter') + ' (' + dateLabel(list[0].year, list[0].quarter) + ')'}</h3>
+      <div class="card-h"><h3>${L('Cambios de este trimestre', 'Changes this quarter')}</h3>
         <span class="faint small">${list.length} ${list.length > 1 ? L('políticas', 'policies') : L('política', 'policy')} · ${totalCap} ${L('de capital', 'capital')} · ${L('presupuesto', 'budget')} ${Math.abs(totalBudget) < 0.0005 ? L('neutro', 'neutral') : (totalBudget > 0 ? '+' : '−') + eur(Math.abs(totalBudget)) + YR}</span></div>
       <table class="tbl stack"><thead><tr><th>${L('Política', 'Policy')}</th><th>${L('Indicadores', 'Indicators')}</th><th>${L('Ánimo de los votantes', 'Voter mood')}</th><th class="num">${L('Presupuesto', 'Budget')}</th><th class="num">${L('Capital', 'Capital')}</th></tr></thead><tbody>${rows}</tbody></table>
     </div>`;
@@ -323,7 +322,13 @@
       const mark = p.status === 'kept' ? '✓' : p.status === 'broken' ? '✗' : '';
       const info = p.status === 'open' ? (p.keep ? L('Compromiso: no lo rompas', 'Pledge: do not break it') : esc(c.now) + ' <span class="faint">/ ' + esc(c.target) + '</span>') : p.status === 'kept' ? L('Cumplida', 'Kept') : L('Incumplida', 'Broken');
       const by = p.by ? `<span class="kind-tag">${L('Pacto con', 'Pact with')} ${esc((partyInfo(p.by) || {}).short || p.by)}</span> ` : '';
-      return `<div class="goal ${p.status === 'kept' ? 'done' : p.status === 'broken' ? 'failed' : ''}"><span class="goal-mark">${mark}</span><span class="goal-t">${by}${esc(ptitle(p))}</span><span class="goal-v small">${info}</span></div>`;
+      const cls = `goal ${p.status === 'kept' ? 'done' : p.status === 'broken' ? 'failed' : ''}`;
+      const inner = `<span class="goal-mark">${mark}</span><span class="goal-t">${by}${esc(ptitle(p))}</span><span class="goal-v small">${info}`;
+      // Las promesas sobre una política llevan a ella
+      const pid = p.type === 'policies' && p.demands && p.demands[0] && M.policyById[p.demands[0][0]] ? p.demands[0][0] : null;
+      return pid
+        ? `<button class="${cls} goal-link" data-action="goto-policy" data-id="${pid}" title="${L('Ver la política', 'See the policy')}: ${esc(M.policyById[pid].name)}">${inner} <span class="goal-go" aria-hidden="true">→</span></span></button>`
+        : `<div class="${cls}">${inner}</span></div>`;
     }).join('');
     const due = st.nextElectionTurn - st.turn;
     return `<div class="section-title"><h2>${L('Tus promesas', 'Your promises')}</h2><span class="faint small">${kept} ${L('cumplidas', 'kept')} · ${broken} ${L('incumplidas', 'broken')} · ${L('se juzgan', 'judged')} ${due > 0 ? L('en ', 'in ') + quarters(due) : L('ahora', 'now')}</span></div><div class="goals">${rows}</div>`;
@@ -347,17 +352,28 @@
   }
 
   // ── Políticas ───────────────────────────────────────────────
+  // En el móvil las áreas empiezan plegadas para ver todas de un vistazo
+  const isPhone = () => window.matchMedia('(max-width: 560px)').matches;
+  function catOpen(cid) {
+    if (ui.filter.trim()) return true;
+    if (ui.drawer && ui.drawer.kind === 'policy' && M.policyById[ui.drawer.id] && M.policyById[ui.drawer.id].cat === cid && ui.catOpen[cid] == null) return true;
+    return ui.catOpen[cid] != null ? ui.catOpen[cid] : !isPhone();
+  }
   function viewPolicies() {
     const f = ui.filter.trim().toLowerCase();
     const changed = new Set(st.changedThisTurn || []);
+    const phone = isPhone();
     const cats = Object.keys(S.policyCats).map((cid) => {
       const cat = S.policyCats[cid];
       const pols = S.policies.filter((p) => p.cat === cid && (!f || (p.name + ' ' + p.desc).toLowerCase().includes(f)));
       if (!pols.length) return '';
       const spend = pols.reduce((a, p) => a + (p.budget && st.policies[p.id].active ? E.policyBudget(st, S, p, st.policies[p.id].v) * (p.budget[0] === 'rev' ? 0 : 1) : 0), 0);
-      return `<div class="card pol-cat">
-        <div class="card-h"><h3>${esc(cat.name)}</h3><span class="faint small">${spend > 0.5 ? eur(spend) + YR : ''}</span></div>
-        ${pols.map((p) => {
+      const open = catOpen(cid);
+      const nChanged = pols.filter((p) => changed.has(p.id)).length;
+      const info = phone ? `${pols.length}${nChanged ? ` · <span class="accent-t">${nChanged} ${L('cambiada', 'changed')}${nChanged > 1 && !EN ? 's' : ''}</span>` : ''}` : (spend > 0.5 ? eur(spend) + YR : '');
+      return `<div class="card pol-cat ${open ? '' : 'shut'}">
+        <button class="card-h cat-h" data-action="cat-toggle" data-c="${cid}" aria-expanded="${open}"><h3>${esc(cat.name)}</h3><span class="faint small">${info}</span><span class="chev" aria-hidden="true">${open ? '−' : '+'}</span></button>
+        ${!open ? '' : pols.map((p) => {
           const ps = st.policies[p.id];
           const sel = ui.drawer && ui.drawer.kind === 'policy' && ui.drawer.id === p.id;
           return `<button class="pol ${ps.active ? '' : 'off'} ${sel ? 'sel' : ''} ${changed.has(p.id) ? 'changed' : ''}" data-action="open" data-kind="policy" data-id="${p.id}">
@@ -371,6 +387,7 @@
       <div class="toolbar">
         <input class="search" type="search" placeholder="${L('Buscar políticas… (vivienda, IRPF, nuclear)', 'Search policies… (housing, tax, nuclear)')}" value="${esc(ui.filter)}" data-input="filter" aria-label="${L('Buscar políticas', 'Search policies')}" />
         <span class="muted small">${L('Capital político', 'Political capital')}: <b>${Math.floor(st.capital)}</b> · +${nf(st.capitalIncome || 0)} ${L('por trimestre', 'per quarter')}</span>
+        ${f ? '' : (() => { const all = Object.keys(S.policyCats).every(catOpen); return `<button class="btn sm ghost" data-action="cat-all" data-v="${all ? 0 : 1}">${all ? L('Plegar todas', 'Collapse all') : L('Desplegar todas', 'Expand all')}</button>`; })()}
       </div>
       ${changesCard()}
       <div class="pol-grid">${cats || `<div class="faint">${L('Ninguna política coincide.', 'No policy matches.')}</div>`}</div>`;
@@ -1058,6 +1075,7 @@
   function openDrawer(kind, id) {
     if (!['policy', 'sim', 'group', 'situation', 'event', 'wage'].includes(kind)) return;
     if (kind === 'event' && !E.activeEvents(st, S).some((e) => e.id === id)) return;
+    if (kind === 'policy' && !M.policyById[id]) return;
     if (kind === 'sim' && S.sims[id] && S.sims[id].drawer === 'wage') { kind = 'wage'; id = 'avgWage'; }
     else if (kind === 'sim' && S.sims[id] && S.sims[id].hidden) { ui.tab = 'budget'; ui.drawer = null; render(); return; }
     const cur = ui.nav[ui.navIdx];
@@ -1223,8 +1241,8 @@
       text: L('Presupuesto desglosa lo que ingresas y gastas cada año, y la cabecera muestra siempre el déficit y la deuda. Un déficit alto engorda la deuda y los intereses que pagas por ella.',
         'Budget breaks down what you collect and spend each year, and the header always shows the deficit and debt. A large deficit swells the debt and the interest you pay on it.') },
     { tab: 'policies', title: L('Las políticas', 'Policies'),
-      text: L('En Políticas cambias impuestos, gastos y leyes: toca una, mueve el control y pulsa Aplicar. Cada cambio cuesta capital político, y sus efectos tardan unos trimestres en notarse del todo.',
-        'Policies is where you change taxes, spending and laws: tap one, move the slider and press Apply. Every change costs political capital, and its effects take a few quarters to fully kick in.') },
+      text: L('En Políticas cambias impuestos, gastos y leyes: toca una, mueve el control y pulsa Aplicar. Cada cambio gasta capital político, el que ves arriba y ganas cada trimestre, y sus efectos tardan unos trimestres en notarse del todo.',
+        'Policies is where you change taxes, spending and laws: tap one, move the slider and press Apply. Every change spends political capital, shown at the top and earned each quarter, and its effects take a few quarters to fully kick in.') },
     { tab: 'voters', title: L('Los votantes', 'Voters'),
       text: L('Votantes muestra cada grupo social, cuánto pesa y cuánto te apoya. Toca un grupo para ver qué le gusta y qué le disgusta de tu Gobierno.',
         'Voters shows each social group, how big it is and how much it backs you. Tap a group to see what it likes and dislikes about your government.') },
@@ -1421,6 +1439,9 @@
       case 'help': showHelp(); break;
       case 'tutorial': $('.menu') && $('.menu').remove(); closeModal(); showTutorial(0); break;
       case 'tut-go': showTutorial(+t.dataset.i); break;
+      case 'cat-toggle': ui.catOpen[t.dataset.c] = !catOpen(t.dataset.c); renderView(); break;
+      case 'cat-all': Object.keys(S.policyCats).forEach((c) => { ui.catOpen[c] = t.dataset.v === '1'; }); renderView(); break;
+      case 'goto-policy': ui.tab = 'policies'; ui.filter = ''; render(); window.scrollTo({ top: 0 }); openDrawer('policy', t.dataset.id); break;
       case 'tut-end': endTutorial(); closeModal(); break;
       case 'menu': ev.stopPropagation(); showMenu(); break;
       case 'pol-draft-on': ui.draft.active = true; if (ui.draft.v < 0.05) ui.draft.v = 0.5; renderDrawer(); break;

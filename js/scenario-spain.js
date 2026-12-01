@@ -268,19 +268,19 @@
       fx: 'growth 0.08, investment 0.1, infrastructure 0.04, renewables 0.03',
     },
     realWage: {
-      name: 'Poder adquisitivo', local: '', cat: 'Economy', init: 0.5, inertia: 1, good: 'high', external: true, hidden: true, drawer: 'wage',
+      name: 'Salario medio', local: '', cat: 'Economy', init: 0.5, inertia: 1, good: 'high', external: true, hidden: true, drawer: 'wage',
       fmt: (v) => (v >= 0.5 ? '+' : '') + nf((v - 0.5) / 2.5 * 100) + ' %', unit: 'variación del poder adquisitivo',
       desc: 'Lo que compra el salario medio después de la inflación.',
       fx: 'workers 0.35, everyone 0.15, youth 0.1, tenants 0.1, publicSector 0.1',
     },
     debtRatio: {
-      name: 'Deuda / PIB', local: '', cat: 'World', init: 1.02, inertia: 1, good: 'low', external: true, hidden: true,
+      name: 'Deuda pública', local: '', cat: 'World', init: 1.02, inertia: 1, good: 'low', external: true, hidden: true,
       fmt: (v) => pct(v * 100, 0), unit: 'del PIB',
       desc: 'Deuda pública sobre el PIB.',
       fx: 'riskPremium 0.5 sq',
     },
     deficitRatio: {
-      name: 'Déficit / PIB', local: '', cat: 'World', init: 0.28, inertia: 1, good: 'low', external: true, hidden: true,
+      name: 'Déficit', local: '', cat: 'World', init: 0.28, inertia: 1, good: 'low', external: true, hidden: true,
       fmt: (v) => pct(v * 10, 1), unit: 'del PIB',
       desc: 'Déficit público.',
       fx: 'riskPremium 0.35, inflation 0.03',
@@ -325,13 +325,13 @@
       sizeFx: 'inequality 1.2, growth 0.4, housing 0.4',
       desc: 'Grandes ingresos y dueños de varias viviendas. Sensibles a los impuestos sobre el patrimonio y la herencia y al control del alquiler.' },
     publicSector: { name: 'Funcionarios', local: '', size: 0.13, lr: -0.15, cen: 0, start: 0.55,
-      sizeFx: 'civilService 0.8, publicAgencies 0.15',
+      sizeFx: 'civilService 0.85',
       desc: 'Profesores, médicos, policías y personal administrativo.' },
     farmers: { name: 'Agricultores', local: '', size: 0.03, lr: 0.3, cen: 0.2, start: 0.4, ruralBoost: 4,
       sizeFx: 'depopulation -0.8, water -0.6, farmSubsidy 0.3, freeTrade -0.2, originHiring 0.15, remigration -0.15',
       desc: 'Olivares, viñedos e invernaderos. Muy expuestos a la sequía; famosos por sus tractoradas.' },
     rural: { name: 'España vaciada', local: '', size: 0, lr: 0.15, cen: 0.15, start: 0.42, ruralShare: true,
-      sizeFx: 'depopulation -1.2, remoteWork 0.15, ruralPlan 0.2',
+      sizeFx: 'depopulation -1.2, ruralPlan 0.25',
       desc: 'Quienes viven en el interior que se despuebla: servicios, transporte y conexión.' },
     catholics: { name: 'Católicos practicantes', local: '', size: 0.17, lr: 0.5, cen: 0.2, start: 0.5, age: 'oldBias',
       sizeFx: 'time -0.12, immigration 0.1',
@@ -431,39 +431,39 @@
     fx: 'corruption -0.1, workers 0.03, selfEmployed -0.12, wealthy -0.08' });
 
   // ── Economy & labour ─────────────────────────────────────────
-  pol({ id: 'minWage', cat: 'economy', name: 'Salario mínimo (SMI)', local: '', init: 0.55, intro: 25, lr: -0.35,
+  pol({ id: 'minWage', cat: 'work', name: 'Salario mínimo (SMI)', local: '', init: 0.55, intro: 25, lr: -0.35,
     fmtLevel: (v) => Math.round(800 + v * 700) + L(' € × 14 pagas', ' € × 14 payments'),
     desc: 'Salario mínimo legal. Subirlo mejora los sueldos bajos; demasiado alto puede costar empleo.',
     fx: 'poverty -0.12, inequality -0.08, precarity -0.03, unemployment 0.07 sq, inflation 0.04, investment -0.06, workers 0.3, lowIncome 0.25, youth 0.08, selfEmployed -0.3' });
-  pol({ id: 'workWeek', cat: 'economy', name: 'Jornada laboral', local: '', init: 0, intro: 35, budget: ['spend', 3, 'gdp'], lr: -0.3,
+  pol({ id: 'workWeek', cat: 'work', name: 'Jornada laboral', local: '', init: 0, intro: 35, budget: ['spend', 3, 'gdp'], lr: -0.3,
     fmtLevel: (v) => nf(40 - v * 5, 1) + L(' horas semanales', ' hours a week'),
     desc: 'Jornada máxima legal. Los sindicatos quieren reducirla sin bajar los sueldos; las empresas se resisten.',
     fx: 'productivity 0.05 sqrt, growth -0.05, unemployment -0.02, birthrate 0.02, investment -0.08, workers 0.25, parents 0.1, selfEmployed -0.3' });
-  pol({ id: 'labourProtection', cat: 'economy', name: 'Protección laboral', local: '', init: 0.6, intro: 30, lr: -0.3,
+  pol({ id: 'labourProtection', cat: 'work', name: 'Protección laboral', local: '', init: 0.6, intro: 30, lr: -0.3,
     levels: ['Desregulada', 'Flexible', 'Equilibrada', 'Protectora', 'Rígida'],
     desc: 'Coste del despido, límites a la temporalidad y negociación colectiva.',
     fx: 'precarity -0.2, unemployment 0.04, growth -0.03, investment -0.08, workers 0.2, youth 0.05, selfEmployed -0.2' });
-  pol({ id: 'industrialPolicy', cat: 'economy', name: 'Política industrial', local: '', init: 0.4, intro: 25, budget: ['spend', 12, 'gdp'], lr: -0.1,
+  pol({ id: 'industrialPolicy', cat: 'business', name: 'Política industrial', local: '', init: 0.4, intro: 25, budget: ['spend', 12, 'gdp'], lr: -0.1,
     levels: ['Mínima', 'Selectiva', 'Activa', 'Ambiciosa', 'Dirigida por el Estado'],
     desc: 'Ayudas a sectores estratégicos como los chips, las baterías o la automoción.',
     fx: 'productivity 0.08, unemployment -0.04, growth 0.04, investment 0.05, workers 0.1' });
-  pol({ id: 'rnd', cat: 'economy', name: 'I+D+i', local: '', init: 0.4, intro: 25, budget: ['spend', 20, 'gdp'],
+  pol({ id: 'rnd', cat: 'business', name: 'I+D+i', local: '', init: 0.4, intro: 25, budget: ['spend', 20, 'gdp'],
     levels: ['Raquítica', 'Baja', 'Media', 'Alta', 'De primer nivel'],
     desc: 'Financiación pública de la investigación.',
     fx: 'productivity 0.2 sqrt, growth 0.04, education 0.03, investment 0.05, youth 0.08' });
-  pol({ id: 'smeSupport', cat: 'economy', name: 'Apoyo a autónomos y pymes', local: '', init: 0.5, intro: 20, budget: ['spend', 6, 'gdp'], lr: 0.1,
+  pol({ id: 'smeSupport', cat: 'business', name: 'Apoyo a autónomos y pymes', local: '', init: 0.5, intro: 20, budget: ['spend', 6, 'gdp'], lr: 0.1,
     levels: ['Ninguno', 'Básico', 'Moderado', 'Generoso', 'Muy generoso'],
     desc: 'Tarifa plana, créditos baratos y ayudas a las pequeñas empresas.',
     fx: 'unemployment -0.04, investment 0.05, selfEmployed 0.3, youth 0.04' });
-  pol({ id: 'farmSubsidy', cat: 'economy', name: 'Ayudas al campo', local: '', init: 0.5, intro: 20, budget: ['spend', 14, 'gdp'], lr: 0.05,
+  pol({ id: 'farmSubsidy', cat: 'rural', name: 'Ayudas al campo', local: '', init: 0.5, intro: 20, budget: ['spend', 14, 'gdp'], lr: 0.05,
     levels: ['Mínimo europeo', 'Bajas', 'Moderadas', 'Altas', 'Muy altas'],
     desc: 'Complemento nacional a las ayudas europeas a la agricultura.',
     fx: 'depopulation -0.06, water 0.06, emissions 0.03, farmers 0.45, rural 0.15, environmentalists -0.06' });
-  pol({ id: 'tourismPromo', cat: 'economy', name: 'Promoción turística', local: '', init: 0.5, intro: 15, budget: ['spend', 0.4, 'gdp'], lr: 0.05,
+  pol({ id: 'tourismPromo', cat: 'business', name: 'Promoción turística', local: '', init: 0.5, intro: 15, budget: ['spend', 0.4, 'gdp'], lr: 0.05,
     levels: ['Ninguna', 'Baja', 'Moderada', 'Alta', 'Agresiva'],
     desc: 'Promoción de España en el exterior y apoyo a la hostelería.',
     fx: 'tourism 0.12, housing 0.04, unemployment -0.03, tourismWorkers 0.2, environmentalists -0.06, tenants -0.04' });
-  pol({ id: 'publicEnergy', cat: 'economy', name: 'Eléctrica pública', local: '', init: null, intro: 45, budget: ['spend', 6, 'gdp'], lr: -0.5,
+  pol({ id: 'publicEnergy', cat: 'energy', name: 'Eléctrica pública', local: '', init: null, intro: 45, budget: ['spend', 6, 'gdp'], lr: -0.5,
     levels: ['Pequeña', 'Modesta', 'Importante', 'Grande', 'Dominante'],
     desc: 'Una compañía eléctrica estatal que compita con las grandes.',
     fx: 'energy -0.08, investment -0.08, renewables 0.04, workers 0.1, lowIncome 0.06, wealthy -0.1, environmentalists 0.05' });
@@ -519,57 +519,57 @@
     levels: ['Mínimas', 'Básicas', 'Moderadas', 'Generosas', 'Universidad gratuita'],
     desc: 'Becas para estudiantes de familias con menos recursos.',
     fx: 'education 0.08, inequality -0.04, productivity 0.03, youth 0.2' });
-  pol({ id: 'civilService', cat: 'services', name: 'Empleo público', local: '', init: 0.55, intro: 25, budget: ['spend', 50, 'gdp'], lr: -0.15,
+  pol({ id: 'civilService', cat: 'territory', name: 'Empleo público', local: '', init: 0.55, intro: 25, budget: ['spend', 59, 'gdp'], lr: -0.15,
     levels: ['Reducido', 'Pequeño', 'Moderado', 'Grande', 'Muy grande'],
-    desc: 'Número y sueldo de los empleados públicos.',
+    desc: 'Plantilla y sueldos de la Administración: funcionarios, altos cargos, asesores, organismos y empresas públicas. Recortarla ahorra dinero y algo de clientelismo, pero empeora los servicios.',
     fx: 'unemployment -0.06, health 0.04, education 0.04, crime -0.02, corruption 0.02, publicSector 0.3, selfEmployed -0.1' });
-  pol({ id: 'publicTransport', cat: 'services', name: 'Transporte público', local: '', init: 0.5, intro: 20, budget: ['spend', 10, 'gdp'], lr: -0.1,
+  pol({ id: 'publicTransport', cat: 'infra', name: 'Transporte público', local: '', init: 0.5, intro: 20, budget: ['spend', 10, 'gdp'], lr: -0.1,
     levels: ['Mínimo', 'Básico', 'Bueno', 'Subvencionado', 'Gratuito'],
     desc: 'Cercanías, autobuses y abonos con descuento.',
     fx: 'emissions -0.06, inequality -0.02, youth 0.08, workers 0.05, everyone 0.009, rural 0.03, environmentalists 0.1' });
-  pol({ id: 'infrastructureInv', cat: 'services', name: 'Tren y carreteras', local: '', init: 0.55, intro: 25, budget: ['spend', 24, 'gdp'],
+  pol({ id: 'infrastructureInv', cat: 'infra', name: 'Tren y carreteras', local: '', init: 0.55, intro: 25, budget: ['spend', 24, 'gdp'],
     levels: ['Mantenimiento', 'Baja', 'Moderada', 'Alta', 'Masiva'],
     desc: 'Alta velocidad, autovías y corredores ferroviarios.',
     fx: 'infrastructure 0.3, growth 0.03, tourism 0.04, depopulation -0.04, unemployment -0.02, emissions -0.02, corruption 0.03, rural 0.08' });
-  pol({ id: 'broadband', cat: 'services', name: 'Conectividad rural', local: '', init: 0.4, intro: 15, budget: ['spend', 3, 'gdp'],
+  pol({ id: 'broadband', cat: 'infra', name: 'Conectividad rural', local: '', init: 0.4, intro: 15, budget: ['spend', 3, 'gdp'],
     levels: ['Ninguna', 'Básica', 'Moderada', 'Extensa', 'Universal'],
     desc: 'Banda ancha en los pueblos para poder trabajar desde el interior.',
     fx: 'productivity 0.05, depopulation -0.06, infrastructure 0.04, rural 0.12, youth 0.04' });
 
   // ── Law & order ──────────────────────────────────────────────
-  pol({ id: 'police', cat: 'law', name: 'Policía y Guardia Civil', local: '', init: 0.5, intro: 25, budget: ['spend', 24, 'gdp'], lr: 0.15,
+  pol({ id: 'police', cat: 'security', name: 'Policía y Guardia Civil', local: '', init: 0.5, intro: 25, budget: ['spend', 24, 'gdp'], lr: 0.15,
     levels: ['Mínima', 'Baja', 'Moderada', 'Alta', 'Muy alta'],
     desc: 'Efectivos y medios de la Policía Nacional y la Guardia Civil.',
     fx: 'crime -0.25 sqrt, liberty -0.04, patriots 0.15, pensioners 0.08, catholics 0.04, publicSector 0.03' });
-  pol({ id: 'securityLaw', cat: 'law', name: 'Ley de Seguridad Ciudadana', local: '', init: 0.5, intro: 25, budget: ['rev', 0.3, 'gdp'], lr: 0.35, cen: 0.1,
+  pol({ id: 'securityLaw', cat: 'security', name: 'Ley de Seguridad Ciudadana', local: '', init: 0.5, intro: 25, budget: ['rev', 0.3, 'gdp'], lr: 0.35, cen: 0.1,
     levels: ['Derogada', 'Suavizada', 'Normal', 'Endurecida', 'Draconiana'],
     desc: 'Multas por protestar o por «faltar al respeto» a la policía. Sus críticos la llaman «ley mordaza».',
     fx: 'crime -0.04, liberty -0.25, tension 0.03, patriots 0.15, pensioners 0.06, youth -0.12, secular -0.1' });
-  pol({ id: 'justice', cat: 'law', name: 'Medios judiciales', local: '', init: 0.4, intro: 20, budget: ['spend', 9, 'gdp'],
+  pol({ id: 'justice', cat: 'security', name: 'Medios judiciales', local: '', init: 0.4, intro: 20, budget: ['spend', 9, 'gdp'],
     levels: ['Abandonada', 'Lenta', 'Suficiente', 'Eficaz', 'Excelente'],
     desc: 'Jueces, juzgados y digitalización de la justicia.',
     fx: 'corruption -0.15, crime -0.06, liberty 0.05, everyone 0.02, selfEmployed 0.04' });
-  pol({ id: 'antiCorruption', cat: 'law', name: 'Oficina Anticorrupción', local: '', init: 0.4, intro: 25, budget: ['spend', 1.5, 'gdp'],
+  pol({ id: 'antiCorruption', cat: 'security', name: 'Oficina Anticorrupción', local: '', init: 0.4, intro: 25, budget: ['spend', 1.5, 'gdp'],
     levels: ['Sin dientes', 'Débil', 'Moderada', 'Fuerte', 'Implacable'],
     desc: 'Investigadores independientes y transparencia en partidos y contratos públicos.',
     fx: 'corruption -0.25 sqrt, investment 0.04, everyone 0.03' });
-  pol({ id: 'defence', cat: 'law', name: 'Gasto en Defensa', local: '', init: 0.42, intro: 30, budget: ['spend', 50, 'gdp'], lr: 0.25, cen: 0.1,
+  pol({ id: 'defence', cat: 'security', name: 'Gasto en Defensa', local: '', init: 0.42, intro: 30, budget: ['spend', 50, 'gdp'], lr: 0.25, cen: 0.1,
     fmtLevel: (v) => nf(v * 3, 1) + L(' % del PIB', '% of GDP'),
     desc: 'Presupuesto de las Fuerzas Armadas. Los aliados de la OTAN presionan para que España gaste más.',
     fx: 'productivity 0.02, unemployment -0.01, patriots 0.25, catholics 0.03, environmentalists -0.05, secular -0.03' });
-  pol({ id: 'borderControl', cat: 'law', name: 'Control fronterizo', local: '', init: 0.5, intro: 25, budget: ['spend', 4, 'gdp'], lr: 0.35, cen: 0.1,
+  pol({ id: 'borderControl', cat: 'migration', name: 'Control fronterizo', local: '', init: 0.5, intro: 25, budget: ['spend', 4, 'gdp'], lr: 0.35, cen: 0.1,
     levels: ['Abierto', 'Ligero', 'Moderado', 'Estricto', 'Fortaleza'],
     desc: 'Vigilancia en el Estrecho y la ruta canaria, y las vallas de Ceuta y Melilla.',
     fx: 'immigration -0.2, liberty -0.04, crime -0.02, patriots 0.25, immigrants -0.3' });
-  pol({ id: 'regularisation', cat: 'law', name: 'Regularización de inmigrantes', local: '', init: null, intro: 35, budget: ['rev', 4, 'wages'], lr: -0.4,
+  pol({ id: 'regularisation', cat: 'migration', name: 'Regularización de inmigrantes', local: '', init: null, intro: 35, budget: ['rev', 4, 'wages'], lr: -0.4,
     levels: ['Restringida', 'Limitada', 'Amplia', 'Muy amplia', 'Universal'],
     desc: 'Papeles para los inmigrantes sin permiso que ya viven y trabajan en España.',
     fx: 'immigration 0.06, poverty -0.04, growth 0.02, crime -0.02, immigrants 0.4, patriots -0.25, workers -0.03' });
-  pol({ id: 'integration', cat: 'law', name: 'Integración', local: '', init: 0.4, intro: 15, budget: ['spend', 2, 'gdp'], lr: -0.15,
+  pol({ id: 'integration', cat: 'migration', name: 'Integración', local: '', init: 0.4, intro: 15, budget: ['spend', 2, 'gdp'], lr: -0.15,
     levels: ['Ninguna', 'Básica', 'Moderada', 'Fuerte', 'Integral'],
     desc: 'Clases de idioma, inserción laboral y centros de acogida.',
     fx: 'crime -0.04, poverty -0.02, immigrants 0.2, patriots -0.04' });
-  pol({ id: 'cannabis', cat: 'law', name: 'Legalización del cannabis', local: '', init: null, intro: 30, budget: ['rev', 1.5, 'gdp'], lr: -0.3,
+  pol({ id: 'cannabis', cat: 'society', name: 'Legalización del cannabis', local: '', init: null, intro: 30, budget: ['rev', 1.5, 'gdp'], lr: -0.3,
     levels: ['Solo medicinal', 'Clubes', 'Despenalizado', 'Venta legal', 'Totalmente libre'],
     desc: 'Regular la producción y la venta de cannabis.',
     fx: 'crime -0.04, health -0.02, liberty 0.06, youth 0.15, catholics -0.2, pensioners -0.1, patriots -0.06' });
@@ -595,67 +595,67 @@
     levels: ['Advertencias', 'Auditorías', 'Intervención', 'Gobierno directo', 'Autonomía suspendida'],
     desc: 'Control del Estado sobre los gobiernos autonómicos que desafían la ley.',
     fx: 'tension 0.2, liberty -0.08, investment 0.02, patriots 0.45, catalanNat -0.6, basqueNat -0.35' });
-  pol({ id: 'ruralPlan', cat: 'territory', name: 'Reto demográfico', local: '', init: 0.3, intro: 20, budget: ['spend', 6, 'gdp'],
+  pol({ id: 'ruralPlan', cat: 'rural', name: 'Reto demográfico', local: '', init: 0.3, intro: 20, budget: ['spend', 6, 'gdp'],
     levels: ['Simbólico', 'Pequeño', 'Moderado', 'Grande', 'Plan Marshall'],
-    desc: 'Rebajas fiscales, servicios y vivienda para repoblar el interior.',
-    fx: 'depopulation -0.2 sqrt, birthrate 0.02, rural 0.3, farmers 0.08' });
+    desc: 'Rebajas fiscales, servicios, vivienda y ayudas a quien se mude a un pueblo, también para teletrabajar, para repoblar el interior.',
+    fx: 'depopulation -0.22 sqrt, birthrate 0.02, productivity 0.01, rural 0.32, farmers 0.08, youth 0.03' });
   pol({ id: 'monarchy', cat: 'territory', name: 'Presupuesto de la Casa Real', local: '', init: 0.5, intro: 30, budget: ['spend', 0.017, 'gdp'], lr: 0.15, cen: 0.2,
     levels: ['Austero', 'Ajustado', 'Normal', 'Generoso', 'Espléndido'],
     desc: 'Financiación y presencia de la Corona. Una partida simbólica con peso político real.',
     fx: 'patriots 0.12, catholics 0.05, secular -0.06, catalanNat -0.05, basqueNat -0.05' });
 
   // ── Environment & energy ─────────────────────────────────────
-  pol({ id: 'renewableSubsidy', cat: 'environment', name: 'Plan de renovables', local: '', init: 0.55, intro: 25, budget: ['spend', 12, 'gdp'], lr: -0.1,
+  pol({ id: 'renewableSubsidy', cat: 'energy', name: 'Plan de renovables', local: '', init: 0.55, intro: 25, budget: ['spend', 12, 'gdp'], lr: -0.1,
     levels: ['Ninguno', 'Bajo', 'Moderado', 'Alto', 'Máximo'],
     desc: 'Subastas, red eléctrica y almacenamiento para la solar y la eólica.',
     fx: 'renewables 0.3 sqrt, emissions -0.12, energy -0.06, investment 0.03, unemployment -0.02, environmentalists 0.25, rural 0.04' });
-  pol({ id: 'nuclearPhaseout', cat: 'environment', name: 'Cierre nuclear', local: '', init: 0.6, intro: 30, budget: ['spend', 1.2, 'gdp'], lr: -0.15,
+  pol({ id: 'nuclearPhaseout', cat: 'energy', name: 'Cierre nuclear', local: '', init: 0.6, intro: 30, budget: ['spend', 1.2, 'gdp'], lr: -0.15,
     levels: ['Alargar las centrales', 'Lento', 'Planificado', 'Acelerado', 'Inmediato'],
     desc: 'Calendario de cierre de los reactores nucleares.',
     fx: 'energy 0.08, emissions 0.06, growth -0.02, investment -0.04, environmentalists 0.15' });
-  pol({ id: 'waterInfra', cat: 'environment', name: 'Infraestructuras del agua', local: '', init: 0.4, intro: 25, budget: ['spend', 5, 'gdp'],
+  pol({ id: 'waterInfra', cat: 'infra', name: 'Infraestructuras del agua', local: '', init: 0.4, intro: 25, budget: ['spend', 5, 'gdp'],
     levels: ['Mínimas', 'Básicas', 'Moderadas', 'Grandes', 'Masivas'],
     desc: 'Desaladoras, conducciones y trasvases entre cuencas.',
     fx: 'water -0.25 sqrt, energy 0.02, tourism 0.02, farmers 0.2, environmentalists -0.04' });
-  pol({ id: 'irrigationLimits', cat: 'environment', name: 'Límites al regadío', local: '', init: null, intro: 30, budget: ['spend', 1.2, 'gdp'], lr: -0.1,
+  pol({ id: 'irrigationLimits', cat: 'rural', name: 'Límites al regadío', local: '', init: null, intro: 30, budget: ['spend', 1.2, 'gdp'], lr: -0.1,
     levels: ['Recomendación', 'Ligeros', 'Moderados', 'Estrictos', 'Severos'],
     desc: 'Limitar el agua del regadío, el mayor consumidor de agua, para proteger acuíferos y humedales.',
     fx: 'water -0.2, growth -0.02, farmers -0.4, rural -0.15, environmentalists 0.25' });
-  pol({ id: 'evSubsidy', availableFrom: 2010, cat: 'environment', name: 'Ayudas al coche eléctrico', local: '', init: 0.3, intro: 15, budget: ['spend', 5, 'gdp'],
+  pol({ id: 'evSubsidy', availableFrom: 2010, cat: 'energy', name: 'Ayudas al coche eléctrico', local: '', init: 0.3, intro: 15, budget: ['spend', 5, 'gdp'],
     levels: ['Ninguna', 'Bajas', 'Moderadas', 'Altas', 'Muy altas'],
     desc: 'Ayudas para comprar coches eléctricos e instalar puntos de recarga.',
     fx: 'emissions -0.05, productivity 0.02, everyone 0.024, wealthy 0.05, environmentalists 0.1' });
-  pol({ id: 'lowEmissionZones', cat: 'environment', name: 'Zonas de bajas emisiones', local: '', init: 0.4, intro: 20, budget: ['spend', 0.5, 'gdp'], lr: -0.2,
+  pol({ id: 'lowEmissionZones', cat: 'energy', name: 'Zonas de bajas emisiones', local: '', init: 0.4, intro: 20, budget: ['spend', 0.5, 'gdp'], lr: -0.2,
     levels: ['Ninguna', 'Simbólicas', 'Moderadas', 'Estrictas', 'Centros sin coches'],
     desc: 'Prohibir la entrada de los coches más contaminantes en los centros urbanos.',
     fx: 'emissions -0.06, health 0.03, everyone -0.075, selfEmployed -0.08, rural -0.03, environmentalists 0.2' });
-  pol({ id: 'wildfirePrevention', cat: 'environment', name: 'Prevención de incendios', local: '', init: 0.35, intro: 15, budget: ['spend', 3, 'gdp'],
+  pol({ id: 'wildfirePrevention', cat: 'rural', name: 'Prevención de incendios', local: '', init: 0.35, intro: 15, budget: ['spend', 3, 'gdp'],
     levels: ['Mínima', 'Básica', 'Moderada', 'Fuerte', 'Integral'],
     desc: 'Bomberos forestales todo el año, limpieza del monte y gestión del territorio.',
     fx: 'emissions -0.03, water -0.02, depopulation -0.02, rural 0.12, environmentalists 0.1' });
-  pol({ id: 'tolls', cat: 'environment', name: 'Peajes en autovías', local: '', init: null, intro: 30, budget: ['rev', 8, 'gdp'], lr: -0.05,
+  pol({ id: 'tolls', cat: 'infra', name: 'Peajes en autovías', local: '', init: null, intro: 30, budget: ['rev', 8, 'gdp'], lr: -0.05,
     levels: ['Solo camiones', 'Bajos', 'Moderados', 'Altos', 'Muy altos'],
     desc: 'Cobrar por circular por las autovías.',
     fx: 'emissions -0.03, infrastructure 0.08, everyone -0.105, rural -0.08, environmentalists 0.05' });
 
   // ── Housing & society ────────────────────────────────────────
-  pol({ id: 'publicHousing', cat: 'society', name: 'Vivienda pública', local: '', init: 0.3, intro: 25, budget: ['spend', 12, 'gdp'], lr: -0.2,
+  pol({ id: 'publicHousing', cat: 'housing', name: 'Vivienda pública', local: '', init: 0.3, intro: 25, budget: ['spend', 12, 'gdp'], lr: -0.2,
     levels: ['Mínima', 'Pequeña', 'Moderada', 'Grande', 'Modelo Viena'],
     desc: 'Parque público de vivienda social en alquiler.',
     fx: 'housing -0.15 sqrt, inequality -0.03, unemployment -0.02, birthrate 0.02, tenants 0.25, youth 0.2, wealthy -0.06' });
-  pol({ id: 'rentControl', cat: 'society', name: 'Control del alquiler', local: '', init: 0.35, intro: 30, lr: -0.4,
+  pol({ id: 'rentControl', cat: 'housing', name: 'Control del alquiler', local: '', init: 0.35, intro: 30, lr: -0.4,
     levels: ['Ninguno', 'Ligero', 'Zonas tensionadas', 'Estricto', 'Congelación'],
     desc: 'Topes a la subida de los alquileres.',
     fx: 'housing -0.12, investment -0.05, tenants 0.35, youth 0.1, wealthy -0.32' });
-  pol({ id: 'touristFlats', cat: 'society', name: 'Límites a los pisos turísticos', local: '', init: 0.35, intro: 25, budget: ['spend', 0.05, 'gdp'], lr: -0.2,
+  pol({ id: 'touristFlats', cat: 'housing', name: 'Límites a los pisos turísticos', local: '', init: 0.35, intro: 25, budget: ['spend', 0.05, 'gdp'], lr: -0.2,
     levels: ['Sin regular', 'Registro', 'Licencias', 'Topes estrictos', 'Prohibición'],
     desc: 'Limitar los alquileres vacacionales que expulsan a los vecinos de los centros urbanos.',
     fx: 'housing -0.1, tourism -0.04, tenants 0.2, youth 0.06, wealthy -0.15, tourismWorkers -0.06' });
-  pol({ id: 'goldenVisa', cat: 'society', name: 'Visado de oro', local: '', init: null, intro: 20, lr: 0.3,
+  pol({ id: 'goldenVisa', cat: 'migration', name: 'Visado de oro', local: '', init: null, intro: 20, lr: 0.3,
     levels: ['Desde 1 M€', 'Desde 750.000 €', 'Desde 500.000 €', 'Desde 350.000 €', 'Desde 250.000 €'],
     desc: 'Residencia para extranjeros que compran vivienda de alto valor.',
     fx: 'housing 0.06, investment 0.06, corruption 0.03, wealthy 0.1, tenants -0.15' });
-  pol({ id: 'firstHome', cat: 'society', name: 'Avales para la primera vivienda', local: '', init: 0.3, intro: 15, budget: ['spend', 3, 'gdp'],
+  pol({ id: 'firstHome', cat: 'housing', name: 'Avales para la primera vivienda', local: '', init: 0.3, intro: 15, budget: ['spend', 3, 'gdp'],
     levels: ['Ninguno', 'Pequeños', 'Moderados', 'Grandes', 'Universales'],
     desc: 'Avales públicos para que los jóvenes compren con poca entrada.',
     fx: 'housing 0.03, birthrate 0.02, youth 0.12, parents 0.06, wealthy 0.024' });
@@ -685,27 +685,27 @@
     fx: 'secular 0.1, catalanNat 0.04, basqueNat 0.04, patriots -0.2, catholics -0.06' });
 
   // ── Added policies ───────────────────────────────────────────
-  pol({ id: 'emptyHomesTax', cat: 'tax', name: 'Impuesto a viviendas vacías', local: '', init: null, intro: 25, budget: ['rev', 2, 'gdp'], lr: -0.25,
+  pol({ id: 'emptyHomesTax', cat: 'housing', tax: true, name: 'Impuesto a viviendas vacías', local: '', init: null, intro: 25, budget: ['rev', 2, 'gdp'], lr: -0.25,
     levels: ['Simbólico', 'Ligero', 'Moderado', 'Fuerte', 'Confiscatorio'],
     desc: 'Gravar las viviendas vacías para que sus dueños las alquilen o las vendan.',
     fx: 'housing -0.05, tenants 0.1, youth 0.03, wealthy -0.12' });
-  pol({ id: 'foreignBuyers', cat: 'society', name: 'Impuesto a compradores extranjeros', local: '', init: null, intro: 25, budget: ['rev', 1.5, 'gdp'], lr: -0.1, cen: 0.05,
+  pol({ id: 'foreignBuyers', cat: 'housing', name: 'Impuesto a compradores extranjeros', local: '', init: null, intro: 25, budget: ['rev', 1.5, 'gdp'], lr: -0.1, cen: 0.05,
     levels: ['10 %', '25 %', '50 %', '75 %', '100 %'],
     desc: 'Recargo sobre las viviendas que compran no residentes de fuera de la UE.',
     fx: 'housing -0.05, investment -0.03, tenants 0.1, wealthy -0.06, tourismWorkers -0.03' });
-  pol({ id: 'landReform', cat: 'society', name: 'Ley del Suelo', local: '', init: 0.4, intro: 30, lr: 0.15,
+  pol({ id: 'landReform', cat: 'housing', name: 'Ley del Suelo', local: '', init: 0.4, intro: 30, lr: 0.15,
     levels: ['Muy restrictiva', 'Restrictiva', 'Equilibrada', 'Permisiva', 'Construir en cualquier sitio'],
     desc: 'Facilidad para recalificar suelo y construir. Más oferta abarata la vivienda con el tiempo y tira de la construcción, a costa del paisaje y con riesgo de corrupción.',
     fx: 'housing -0.22, investment 0.04, growth 0.03, unemployment -0.03, corruption 0.04, emissions 0.02, environmentalists -0.12, wealthy 0.04, selfEmployed 0.04, tenants 0.1, youth 0.1, parents 0.04' });
-  pol({ id: 'aiStrategy', availableFrom: 2023, cat: 'economy', name: 'Estrategia de inteligencia artificial', local: '', init: 0.3, intro: 20, budget: ['spend', 4, 'gdp'],
+  pol({ id: 'aiStrategy', availableFrom: 2023, cat: 'business', name: 'Estrategia de inteligencia artificial', local: '', init: 0.3, intro: 20, budget: ['spend', 4, 'gdp'],
     levels: ['Ninguna', 'Básica', 'Moderada', 'Ambiciosa', 'Líder mundial'],
     desc: 'Supercomputación pública, investigación en IA y formación digital.',
     fx: 'productivity 0.1 sqrt, investment 0.04, unemployment 0.01, youth 0.05, workers -0.03' });
-  pol({ id: 'retraining', cat: 'economy', name: 'Formación para el empleo', local: '', init: 0.4, intro: 20, budget: ['spend', 8, 'gdp'], lr: -0.05,
+  pol({ id: 'retraining', cat: 'work', name: 'Formación para el empleo', local: '', init: 0.4, intro: 20, budget: ['spend', 8, 'gdp'], lr: -0.05,
     levels: ['Mínima', 'Básica', 'Moderada', 'Amplia', 'Universal'],
     desc: 'FP dual y reciclaje para parados y trabajadores desplazados por la automatización.',
     fx: 'unemployment -0.06, precarity -0.04, productivity 0.04, unemployed 0.15, workers 0.05, youth 0.06' });
-  pol({ id: 'freeTrade', cat: 'economy', name: 'Acuerdos de libre comercio', local: '', init: 0.5, intro: 25, lr: 0.15,
+  pol({ id: 'freeTrade', cat: 'business', name: 'Acuerdos de libre comercio', local: '', init: 0.5, intro: 25, lr: 0.15,
     levels: ['Proteccionista', 'Cautelosa', 'Favorable', 'Abanderada', 'Incondicional'],
     desc: 'Postura ante los tratados comerciales de la UE: buenos para exportadores y consumidores, temidos por el campo.',
     fx: 'growth 0.04, investment 0.04, inflation -0.02, farmers -0.25, rural -0.05, selfEmployed 0.04, workers -0.02' });
@@ -721,41 +721,33 @@
     levels: ['Solo niños', 'Básico', 'Moderado', 'Amplio', 'Cobertura total'],
     desc: 'Incluir la odontología en la sanidad pública.',
     fx: 'health 0.04, lowIncome 0.12, pensioners 0.08, everyone 0.02' });
-  pol({ id: 'remoteWork', availableFrom: 2020, cat: 'territory', name: 'Teletrabajo rural', local: '', init: null, intro: 15, budget: ['spend', 1.5, 'gdp'],
-    levels: ['Piloto', 'Pequeño', 'Moderado', 'Grande', 'Nacional'],
-    desc: 'Ayudas y rebajas fiscales a quien se mude a un pueblo para teletrabajar.',
-    fx: 'depopulation -0.06, productivity 0.01, rural 0.1, youth 0.03' });
   pol({ id: 'selfDetermination', cat: 'territory', name: 'Referéndum pactado', local: '', init: null, intro: 60, budget: ['spend', 0.3, 'gdp'], lr: -0.1, cen: -0.9,
     levels: ['Consultivo', 'Consultivo reforzado', 'Vinculante con mayoría cualificada', 'Vinculante', 'Vinculante por mayoría simple'],
     desc: 'Una votación legal y acordada sobre la independencia de Cataluña. Rebaja la tensión, pero indigna a buena parte de España.',
     fx: 'tension -0.35, investment -0.05, catalanNat 0.6, basqueNat 0.15, patriots -0.6, everyone -0.04, catholics -0.05' });
-  pol({ id: 'greenHydrogen', availableFrom: 2020, cat: 'environment', name: 'Hidrógeno verde y almacenamiento', local: '', init: 0.2, intro: 25, budget: ['spend', 6, 'gdp'],
+  pol({ id: 'greenHydrogen', availableFrom: 2020, cat: 'energy', name: 'Hidrógeno verde y almacenamiento', local: '', init: 0.2, intro: 25, budget: ['spend', 6, 'gdp'],
     levels: ['Pilotos', 'Pequeño', 'Moderado', 'Grande', 'Masivo'],
     desc: 'Baterías, bombeo e hidrógeno para guardar la energía solar y estabilizar la red.',
     fx: 'renewables 0.08, energy -0.05, investment 0.05, emissions -0.04, unemployment -0.01, environmentalists 0.08' });
 
   // ── Inmigración, seguridad, Estado y valores ─────────────────
-  pol({ id: 'squatting', cat: 'society', name: 'Ley antiokupación', local: '', init: null, intro: 20, budget: ['spend', 0.3, 'gdp'], lr: 0.25,
+  pol({ id: 'squatting', cat: 'housing', name: 'Ley antiokupación', local: '', init: null, intro: 20, budget: ['spend', 0.3, 'gdp'], lr: 0.25,
     levels: ['Vía civil lenta', 'Juicios rápidos', 'Desalojo en 48 horas', 'Desalojo en 24 horas', 'Desalojo inmediato'],
     desc: 'Desalojos exprés de viviendas ocupadas y penas más duras para la ocupación ilegal. Da seguridad a los propietarios, que alquilan con menos miedo; sus críticos dicen que el problema es pequeño y que deja sin salida a familias vulnerables.',
     fx: 'crime -0.02, housing -0.02, investment 0.01, liberty -0.03, poverty 0.01, wealthy 0.15, pensioners 0.08, selfEmployed 0.04, patriots 0.05, lowIncome -0.05, tenants -0.03, secular -0.04' });
-  pol({ id: 'remigration', cat: 'law', name: 'Expulsiones y retorno', local: '', init: null, intro: 40, budget: ['spend', 3, 'gdp'], lr: 0.5, cen: 0.15,
+  pol({ id: 'remigration', cat: 'migration', name: 'Expulsiones y retorno', local: '', init: null, intro: 40, budget: ['spend', 3, 'gdp'], lr: 0.5, cen: 0.15,
     levels: ['Solo delincuentes graves', 'Delincuentes y reincidentes', 'Todos los irregulares', 'Expulsiones masivas', 'Retorno forzoso a gran escala'],
     desc: 'Expulsar a los inmigrantes que delinquen o están en situación irregular, y pagar el retorno de quienes quieran volver a su país. Baja la inmigración y algo los alquileres, pero falta mano de obra en el campo, la construcción, la hostelería y los cuidados, y sube lo que cuestan esos servicios.',
     fx: 'immigration -0.3, growth -0.04, inflation 0.02, housing -0.03, crime -0.03, liberty -0.08, investment -0.03, tourism -0.02, precarity 0.02, patriots 0.4, immigrants -0.6, farmers -0.1, selfEmployed -0.05, tourismWorkers -0.04, pensioners 0.03, workers 0.03, secular -0.15, catholics -0.04' });
-  pol({ id: 'nationalPreference', cat: 'welfare', name: 'Prioridad nacional', local: '', init: null, intro: 35, budget: ['spend', -2, 'gdp'], lr: 0.45, cen: 0.1,
+  pol({ id: 'nationalPreference', cat: 'migration', name: 'Prioridad nacional', local: '', init: null, intro: 35, budget: ['spend', -2, 'gdp'], lr: 0.45, cen: 0.1,
     levels: ['Simbólica', 'En la vivienda pública', 'En vivienda y ayudas', 'En todos los servicios', 'Solo para españoles'],
     desc: 'Que los españoles vayan primero en la vivienda protegida, las ayudas sociales y el empleo público. Ahorra dinero y gusta a muchos nacionales con pocos ingresos, pero empuja a la pobreza a residentes extranjeros que trabajan y cotizan, y choca con el derecho europeo.',
     fx: 'poverty 0.04, inequality 0.02, liberty -0.06, immigration -0.05, investment -0.02, patriots 0.3, immigrants -0.45, lowIncome 0.04, pensioners 0.03, secular -0.12, feminists -0.04' });
-  pol({ id: 'unionSubsidies', cat: 'economy', name: 'Subvenciones a sindicatos y patronal', local: '', init: 0.5, intro: 20, budget: ['spend', 0.5, 'gdp'], lr: -0.15,
+  pol({ id: 'unionSubsidies', cat: 'work', name: 'Subvenciones a sindicatos y patronal', local: '', init: 0.5, intro: 20, budget: ['spend', 0.5, 'gdp'], lr: -0.15,
     levels: ['Ninguna', 'Mínimas', 'Normales', 'Generosas', 'Muy generosas'],
     desc: 'Dinero público para los sindicatos y las organizaciones empresariales por su papel en el diálogo social y la negociación colectiva. Sin él, la negociación se debilita y los salarios pierden algo de fuerza.',
     fx: 'precarity -0.01, workers 0.08, publicSector 0.02, patriots -0.06, selfEmployed -0.04' });
-  pol({ id: 'publicAgencies', cat: 'services', name: 'Altos cargos, asesores y organismos', local: '', init: 0.6, intro: 20, budget: ['spend', 8, 'gdp'], lr: -0.1,
-    levels: ['Recortados al mínimo', 'Austeros', 'Normales', 'Abundantes', 'Desbordados'],
-    desc: 'Ministerios, asesores, empresas y fundaciones públicas. Recortarlos ahorra dinero y reduce el clientelismo, pero algo de capacidad de gestión se pierde.',
-    fx: 'corruption 0.06, investment -0.01, health 0.01, publicSector 0.06, selfEmployed -0.05, patriots -0.04, everyone -0.02' });
-  pol({ id: 'repeatOffenders', cat: 'law', name: 'Reforma de la multirreincidencia', local: '', init: null, intro: 25, budget: ['spend', 1.5, 'gdp'], lr: 0.25,
+  pol({ id: 'repeatOffenders', cat: 'security', name: 'Reforma de la multirreincidencia', local: '', init: null, intro: 25, budget: ['spend', 1.5, 'gdp'], lr: 0.25,
     levels: ['Agravante leve', 'Penas mayores', 'Cárcel para reincidentes', 'Tolerancia cero', 'Mano de hierro'],
     desc: 'Penas de cárcel para quienes cometen hurtos y pequeños delitos una y otra vez. Hacen falta más plazas en las prisiones.',
     fx: 'crime -0.08 sqrt, liberty -0.05, tourism 0.01, pensioners 0.06, patriots 0.08, parents 0.03, selfEmployed 0.03, tourismWorkers 0.02, secular -0.06, youth -0.03' });
@@ -763,15 +755,15 @@
     levels: ['Solo información', 'Consentimiento para charlas', 'Veto de los padres', 'Veto amplio', 'Currículo pactado con las familias'],
     desc: 'Que los padres puedan vetar las charlas y actividades sobre sexualidad, género y valores en el colegio.',
     fx: 'education -0.02, gender -0.03, catholics 0.2, parents 0.04, secular -0.2, feminists -0.15, youth -0.05' });
-  pol({ id: 'burkaBan', cat: 'law', name: 'Prohibición del burka y el nicab', local: '', init: null, intro: 20, budget: ['rev', 0.01, 'gdp'], lr: 0.3,
+  pol({ id: 'burkaBan', cat: 'society', name: 'Prohibición del burka y el nicab', local: '', init: null, intro: 20, budget: ['rev', 0.01, 'gdp'], lr: 0.3,
     levels: ['En edificios públicos', 'En la Administración y la escuela', 'En la vía pública', 'Con multas', 'Con multas elevadas'],
     desc: 'Prohibir el velo integral que cubre la cara.',
     fx: 'liberty -0.04, gender 0.01, patriots 0.15, immigrants -0.12, catholics 0.03, secular -0.04' });
-  pol({ id: 'judicialReform', cat: 'law', name: 'Elección judicial del CGPJ', local: '', init: null, intro: 25, budget: ['spend', 0.05, 'gdp'], lr: 0.15,
+  pol({ id: 'judicialReform', cat: 'security', name: 'Elección judicial del CGPJ', local: '', init: null, intro: 25, budget: ['spend', 0.05, 'gdp'], lr: 0.15,
     levels: ['Cuotas pactadas', 'Mitad por los jueces', 'Mayoría por los jueces', 'Casi todo por los jueces', 'Solo los jueces'],
     desc: 'Que los propios jueces elijan a la mayoría del Consejo General del Poder Judicial, en lugar del Congreso y el Senado. Gana independencia frente a los partidos; sus críticos temen una judicatura más corporativa.',
     fx: 'corruption -0.05, liberty 0.03, investment 0.02, patriots 0.03, secular -0.04, workers -0.02' });
-  pol({ id: 'originHiring', cat: 'law', name: 'Contratación en origen', local: '', init: 0.3, intro: 20, budget: ['spend', 0.5, 'gdp'], lr: 0.05,
+  pol({ id: 'originHiring', cat: 'migration', name: 'Contratación en origen', local: '', init: 0.3, intro: 20, budget: ['spend', 0.5, 'gdp'], lr: 0.05,
     levels: ['Mínima', 'Temporeros', 'Por sectores', 'Amplia', 'Vía principal de entrada'],
     desc: 'Inmigración legal y ordenada: contratos firmados en el país de origen para el campo, la construcción y los cuidados.',
     fx: 'immigration 0.04, growth 0.02, unemployment -0.01, precarity 0.01, farmers 0.15, selfEmployed 0.05, tourismWorkers 0.03, immigrants 0.05, patriots -0.03' });
@@ -779,14 +771,19 @@
   S.policies = P;
 
   S.policyCats = {
-    tax: { name: L('Fiscalidad', 'Taxation'), local: '', icon: '€' },
-    economy: { name: L('Economía y empleo', 'Economy and jobs'), local: '', icon: '⚙' },
-    welfare: { name: L('Bienestar', 'Welfare'), local: '', icon: '♥' },
-    services: { name: L('Servicios públicos', 'Public services'), local: '', icon: '✚' },
-    law: { name: L('Interior y defensa', 'Law, order and defence'), local: '', icon: '⚖' },
-    territory: { name: L('Modelo territorial', 'Territorial model'), local: '', icon: '◈' },
-    environment: { name: L('Medio ambiente y energía', 'Environment and energy'), local: '', icon: '☀' },
-    society: { name: L('Vivienda y sociedad', 'Housing and society'), local: '', icon: '⌂' },
+    tax: { name: L('Impuestos', 'Taxes'), local: '', icon: '€' },
+    work: { name: L('Trabajo y salarios', 'Work and wages'), local: '', icon: '⚒' },
+    business: { name: L('Empresa e industria', 'Business and industry'), local: '', icon: '⚙' },
+    welfare: { name: L('Pensiones y prestaciones', 'Pensions and benefits'), local: '', icon: '♥' },
+    services: { name: L('Sanidad y educación', 'Health and education'), local: '', icon: '✚' },
+    housing: { name: L('Vivienda', 'Housing'), local: '', icon: '⌂' },
+    migration: { name: L('Inmigración', 'Immigration'), local: '', icon: '⇄' },
+    security: { name: L('Seguridad y justicia', 'Security and justice'), local: '', icon: '⚖' },
+    territory: { name: L('Estado y territorio', 'State and regions'), local: '', icon: '◈' },
+    society: { name: L('Derechos y valores', 'Rights and values'), local: '', icon: '✦' },
+    energy: { name: L('Energía y clima', 'Energy and climate'), local: '', icon: '☀' },
+    infra: { name: L('Infraestructuras y transporte', 'Infrastructure and transport'), local: '', icon: '⛟' },
+    rural: { name: L('Campo y mundo rural', 'Farming and rural Spain'), local: '', icon: '❦' },
   };
 
   /* ---------------------------------------------------------------
@@ -1476,9 +1473,20 @@
     const v = S.sims[sim].fmt(t);
     return Object.assign(p, tt(es(v), en(v)));
   };
-  const polTarget = (id, pol, target, es, en, groups) => (st) => {
-    const t = typeof target === 'function' ? target(pv(st, pol)) : target;
-    if (t == null || pv(st, pol) >= t) return null;
+  // Targets on a named-level slider snap to the middle of a level above the current one,
+  // so the promise reads exactly like the slider label that fulfils it
+  const polTarget = (id, pol, target, es, en, groups) => (st, S) => {
+    const cur = pv(st, pol);
+    let t = typeof target === 'function' ? target(cur) : target;
+    if (t == null) return null;
+    const P = S && S.policies.find((p) => p.id === pol);
+    if (P && P.levels && !P.fmtLevel) {
+      const n = P.levels.length, idx = (v) => Math.min(n - 1, Math.floor(v * n * 0.9999));
+      const i = Math.max(idx(t), st.policies[pol].active ? idx(cur) + 1 : 0);
+      if (i > n - 1) return null;
+      t = (i + 0.5) / n;
+    }
+    if (cur >= t) return null;
     const T = (f) => (typeof f === 'function' ? f(t) : f);
     return Object.assign({ id, type: 'policies', demands: [[pol, Math.min(1, t), 'min']], keep: false, groups }, tt(T(es), T(en)));
   };
@@ -1498,11 +1506,11 @@
       return Object.assign({ id: 'deficit', type: 'deficit', below: t, keep: false, groups: 'wealthy 0.05, selfEmployed 0.04, pensioners 0.02' }, tt(`Bajar el déficit al ${es} % del PIB`, `Cut the deficit to ${en}% of GDP`));
     },
     polTarget('minWage', 'minWage', (v) => (v < 0.9 ? Math.min(1, v + 0.12) : null), (t) => `Subir el salario mínimo a ${euros(t)} €`, (t) => `Raise the minimum wage to €${euros(t)}`, 'workers 0.08, lowIncome 0.08, selfEmployed -0.04'),
-    polTarget('housing', 'publicHousing', (v) => Math.max(0.6, v + 0.25), 'Construir vivienda pública a gran escala', 'Build public housing on a large scale', 'tenants 0.1, youth 0.06'),
+    polTarget('housing', 'publicHousing', (v) => Math.max(0.6, v + 0.25), 'Ampliar la vivienda pública', 'Expand public housing', 'tenants 0.1, youth 0.06'),
     polTarget('homes', 'landReform', (v) => (v < 0.6 ? 0.7 : null), 'Liberalizar el suelo para construir', 'Free up land for building', 'youth 0.06, tenants 0.06, selfEmployed 0.02'),
     (st) => (st.policies.wealthTax.active ? Object.assign({ id: 'wealthTax', type: 'policies', demands: [['wealthTax', 0, 'off']], keep: false, groups: 'wealthy 0.1, selfEmployed 0.02, lowIncome -0.02' }, tt('Suprimir el Impuesto sobre el Patrimonio', 'Abolish the wealth tax')) : null),
     (st) => (pv(st, 'inheritanceTax') >= 0.2 ? Object.assign({ id: 'inheritance', type: 'policies', demands: [['inheritanceTax', 0.1, 'max']], keep: false, groups: 'pensioners 0.05, wealthy 0.06, farmers 0.03' }, tt('Que heredar de tus padres no pague Sucesiones', 'No inheritance tax when you inherit from your parents')) : null),
-    polTarget('childcare', 'childcare', 0.75, 'Escuela infantil gratuita para todos', 'Free nursery places for everyone', 'parents 0.1, feminists 0.04'),
+    polTarget('childcare', 'childcare', 0.75, 'Extender la escuela infantil gratuita', 'Expand free nursery places', 'parents 0.1, feminists 0.04'),
     polTarget('hours', 'workWeek', 0.5, 'Reducir la jornada laboral', 'Shorten the working week', 'workers 0.09, selfEmployed -0.05'),
     polTarget('borders', 'borderControl', (v) => Math.max(0.7, v + 0.2), 'Recuperar el control de las fronteras', 'Take back control of the borders', 'patriots 0.1, immigrants -0.06'),
     polTarget('remigration', 'remigration', (v) => (v < 0.5 ? 0.5 : null), 'Remigración: expulsar a todos los inmigrantes ilegales', 'Remigration: deport every illegal immigrant', 'patriots 0.12, immigrants -0.12'),

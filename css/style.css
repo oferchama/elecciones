@@ -577,7 +577,7 @@ body:has(#modal-root .modal-wrap) #toasts { bottom: auto; top: 16px; }
 
 /* ───────── Tutorial ───────── */
 .modal-wrap.tut-wrap { place-items: end center; padding-bottom: 32px; }
-.tut-wrap .modal { max-width: 520px; box-shadow: 0 10px 40px rgba(0, 0, 0, .25); }
+.tut-wrap .modal { max-width: 520px; overflow-x: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, .25); }
 body.tut-on .masthead { z-index: 81; pointer-events: none; }
 body.tut-on .masthead .brand, body.tut-on .masthead .hdr-actions,
 body.tut-on .masthead .chip:not(.tut-hl), body.tut-on .masthead .tab:not(.tut-hl) { opacity: .3; }
@@ -586,3 +586,19 @@ body.tut-on .masthead .chip:not(.tut-hl), body.tut-on .masthead .tab:not(.tut-hl
 @keyframes tut-pulse { 0%, 100% { box-shadow: inset 0 0 0 2px var(--accent); } 50% { box-shadow: inset 0 0 0 2px transparent; } }
 @media (prefers-reduced-motion: reduce) { .tut-hl { animation: none; box-shadow: inset 0 0 0 2px var(--accent); } }
 @media (max-width: 560px) { .modal-wrap.tut-wrap { padding-bottom: 0; } }
+button.goal { font: inherit; color: inherit; text-align: left; background: none; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); width: 100%; cursor: pointer; }
+button.goal:hover { background: var(--surface-2); }
+.goal-go { color: var(--accent-text); font-weight: 700; }
+/* Áreas de políticas plegables */
+.cat-h { width: 100%; background: none; border: 0; padding: 2px 0; font: inherit; color: inherit; text-align: left; cursor: pointer; align-items: center; }
+.cat-h h3 { flex: 1; min-width: 0; }
+.cat-h .chev { width: 22px; text-align: center; font-size: 18px; line-height: 1; color: var(--ink-3); }
+.cat-h:hover .chev { color: var(--ink); }
+.pol-cat.shut .cat-h { margin-bottom: 4px; }
+.accent-t { color: var(--accent-text); font-weight: 600; }
+@media (max-width: 560px) {
+  .pol-grid { gap: 0; }
+  .pol-cat { padding-top: 8px; }
+  .pol-cat .cat-h { min-height: 36px; margin-bottom: 4px; }
+  .pol { padding: 8px 4px; }
+}

@@ -151,7 +151,6 @@
     },
     nationalPreference: { up: [['immigrants', 'Prioridad nacional. Pago los mismos impuestos que mi vecino, pero en la lista de espera voy detrás. Muy europeo todo.'], ['patriots', 'Los españoles, primero. Así de simple.']] },
     unionSubsidies: { down: [['workers', 'Recortan a los sindicatos. Ya veremos quién negocia mi convenio la próxima vez.'], ['patriots', 'Se acabaron las mariscadas sindicales con dinero público.']] },
-    publicAgencies: { down: [['selfEmployed', 'Cierran chiringuitos. Ya era hora: yo pago la cuota y ellos tenían asesores de asesores.'], ['publicSector', 'Recortan organismos. Lo que nadie cuenta es quién va a hacer ahora ese trabajo.']] },
     repeatOffenders: { up: [['pensioners', 'Cárcel para los multirreincidentes. Al que me robó el bolso tres veces ya lo conocía todo el barrio.']] },
     parentalPin: { up: [['catholics', 'Pin parental. A mis hijos los educo yo, gracias.'], ['teacher', 'Pin parental. Para explicar cómo se reproducen las plantas ya necesito tres autorizaciones.']] },
     burkaBan: { up: [['patriots', 'Prohibido el burka. En España se va a cara descubierta.'], ['feminists', 'Prohibir el burka multando a las mujeres que lo llevan. Curiosa forma de liberarlas.']] },
@@ -813,7 +812,7 @@
       if (loser && loser.m < -0.02) say(loser.g, pick(r, GEN_ANGRY), 6 - i, ctx);
       if (winner && winner.m > 0.02 && r() < 0.7) say(winner.g, pick(r, GEN_HAPPY), 5 - i, ctx);
       // la oposición
-      const reacting = p.cat === 'territory'
+      const reacting = p.cat === 'territory' && !['civilService', 'monarchy'].includes(p.id)
         ? partyIds.filter((id) => PARTY_REGION[id] && POLS[id] && (shares[id] || 0) > 0.003).slice(0, 1).concat([mainOpp])
         : [mainOpp, rivals.find((id) => id !== mainOpp && PARTY_VOICE[id] && r() < 0.6)];
       reacting.filter(Boolean).forEach((pid) => {

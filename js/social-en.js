@@ -123,7 +123,6 @@
     },
     nationalPreference: { up: [['immigrants', 'National preference. I pay the same taxes as my neighbour, but I go to the back of the waiting list. Very European.'], ['patriots', 'Spaniards first. As simple as that.']] },
     unionSubsidies: { down: [['workers', 'They are cutting the unions. Let\'s see who negotiates my contract next time.'], ['patriots', 'No more union seafood banquets on the public purse.']] },
-    publicAgencies: { down: [['selfEmployed', 'They are closing the quangos. About time: I pay my fees and they had advisers for the advisers.'], ['publicSector', 'They are cutting agencies. Nobody says who is going to do that work now.']] },
     repeatOffenders: { up: [['pensioners', 'Prison for repeat offenders. The man who snatched my handbag three times was known to the whole neighbourhood.']] },
     parentalPin: { up: [['catholics', 'Parental veto. I will raise my own children, thank you.'], ['teacher', 'Parental veto. Now I need three permission slips to explain how plants reproduce.']] },
     burkaBan: { up: [['patriots', 'Burqa banned. In Spain you show your face.'], ['feminists', 'Banning the burqa by fining the women who wear it. A curious way to set them free.']] },
