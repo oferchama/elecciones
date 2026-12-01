@@ -574,3 +574,15 @@ body:has(#modal-root .modal-wrap) #toasts { bottom: auto; top: 16px; }
 /* Selector de idioma */
 .lang-seg { display: inline-flex; margin-bottom: 14px; }
 .lang-seg button { flex: 0 0 auto; padding: 4px 12px; }
+
+/* ───────── Tutorial ───────── */
+.modal-wrap.tut-wrap { place-items: end center; padding-bottom: 32px; }
+.tut-wrap .modal { max-width: 520px; box-shadow: 0 10px 40px rgba(0, 0, 0, .25); }
+body.tut-on .masthead { z-index: 81; pointer-events: none; }
+body.tut-on .masthead .brand, body.tut-on .masthead .hdr-actions,
+body.tut-on .masthead .chip:not(.tut-hl), body.tut-on .masthead .tab:not(.tut-hl) { opacity: .3; }
+.tut-hl { position: relative; animation: tut-pulse 1.6s ease-in-out infinite; }
+.tab.tut-hl { color: var(--ink); border-bottom-color: var(--accent); }
+@keyframes tut-pulse { 0%, 100% { box-shadow: inset 0 0 0 2px var(--accent); } 50% { box-shadow: inset 0 0 0 2px transparent; } }
+@media (prefers-reduced-motion: reduce) { .tut-hl { animation: none; box-shadow: inset 0 0 0 2px var(--accent); } }
+@media (max-width: 560px) { .modal-wrap.tut-wrap { padding-bottom: 0; } }

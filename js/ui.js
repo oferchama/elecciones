@@ -1085,7 +1085,7 @@
   // ── Ventanas ────────────────────────────────────────────────
   function modal(html, opts = {}) {
     const root = $('#modal-root');
-    root.innerHTML = `<div class="modal-wrap" ${opts.dismiss ? 'data-action="modal-bg"' : ''}><div class="modal ${opts.wide ? 'wide' : ''}" role="dialog" aria-modal="true">${html}</div></div>`;
+    root.innerHTML = `<div class="modal-wrap ${opts.cls || ''}" ${opts.dismiss ? 'data-action="modal-bg"' : ''}><div class="modal ${opts.wide ? 'wide' : ''}" role="dialog" aria-modal="true">${html}</div></div>`;
     const f = root.querySelector('.modal button');
     if (f) f.focus({ preventScroll: true });
   }
@@ -1210,7 +1210,45 @@
         <p style="margin:0">${L('Si pierdes las elecciones o una moción de censura, se acaba la partida.', 'If you lose an election or a vote of no confidence, the game is over.')}</p>
         <p class="small faint" style="margin:8px 0 0">${L('La partida se guarda solo en este navegador. ¿Ideas o errores? Escríbenos a', 'Your game is saved only in this browser. Ideas or bugs? Write to us at')} <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>
       </div>
-      <div class="modal-foot"><button class="btn primary" data-action="close-modal">${L('Entendido', 'Got it')}</button></div>`, { dismiss: true });
+      <div class="modal-foot"><button class="btn ghost" data-action="tutorial">${L('Ver el tutorial', 'Show the tutorial')}</button><button class="btn primary" data-action="close-modal">${L('Entendido', 'Got it')}</button></div>`, { dismiss: true });
+  }
+
+  // ── Tutorial: cuatro pasos que señalan cada pestaña ─────────
+  const TUT_KEY = 'moncloa-tutorial';
+  const TUTORIAL = [
+    { tab: 'indicators', title: L('El estado del país', 'The state of the country'),
+      text: L('En País ves cómo está España: paro, crecimiento, inflación, delincuencia y las crisis activas. Toca cualquier indicador para ver qué lo mueve y cómo ha evolucionado.',
+        'Country shows how Spain is doing: unemployment, growth, inflation, crime and any active crises. Tap any indicator to see what drives it and how it has changed.') },
+    { tab: 'budget', title: L('El presupuesto', 'The budget'),
+      text: L('Presupuesto desglosa lo que ingresas y gastas cada año, y la cabecera muestra siempre el déficit y la deuda. Un déficit alto engorda la deuda y los intereses que pagas por ella.',
+        'Budget breaks down what you collect and spend each year, and the header always shows the deficit and debt. A large deficit swells the debt and the interest you pay on it.') },
+    { tab: 'policies', title: L('Las políticas', 'Policies'),
+      text: L('En Políticas cambias impuestos, gastos y leyes: toca una, mueve el control y pulsa Aplicar. Cada cambio cuesta capital político, y sus efectos tardan unos trimestres en notarse del todo.',
+        'Policies is where you change taxes, spending and laws: tap one, move the slider and press Apply. Every change costs political capital, and its effects take a few quarters to fully kick in.') },
+    { tab: 'voters', title: L('Los votantes', 'Voters'),
+      text: L('Votantes muestra cada grupo social, cuánto pesa y cuánto te apoya. Toca un grupo para ver qué le gusta y qué le disgusta de tu Gobierno.',
+        'Voters shows each social group, how big it is and how much it backs you. Tap a group to see what it likes and dislikes about your government.') },
+  ];
+  function tutorialSeen() { try { return localStorage.getItem(TUT_KEY) === '1'; } catch (e) { return true; } }
+  function endTutorial() {
+    try { localStorage.setItem(TUT_KEY, '1'); } catch (e) { /* nada */ }
+    document.body.classList.remove('tut-on');
+    if (ui.tut != null) { ui.tab = ui.tutFrom || 'overview'; ui.tut = null; render(); }
+  }
+  function showTutorial(i = 0) {
+    if (ui.tut == null) ui.tutFrom = ui.tab;
+    ui.tut = i;
+    const s = TUTORIAL[i], last = i === TUTORIAL.length - 1;
+    ui.drawer = null; ui.draft = null;
+    ui.tab = s.tab; render();
+    document.body.classList.add('tut-on');
+    modal(`
+      <div class="modal-head"><div class="eyebrow">${L('Tutorial', 'Tutorial')} · ${i + 1}/${TUTORIAL.length}</div><h2>${s.title}</h2></div>
+      <div class="modal-body"><p style="margin:0">${s.text}</p></div>
+      <div class="modal-foot">${last ? '' : `<button class="btn ghost" data-action="tut-end">${L('Saltar', 'Skip')}</button>`}${i ? `<button class="btn" data-action="tut-go" data-i="${i - 1}">${L('Atrás', 'Back')}</button>` : ''}${last
+        ? `<button class="btn primary" data-action="tut-end">${L('A gobernar', 'Start governing')}</button>`
+        : `<button class="btn primary" data-action="tut-go" data-i="${i + 1}">${L('Siguiente', 'Next')}</button>`}</div>`, { cls: 'tut-wrap' });
+    document.querySelectorAll('.masthead [data-tab]').forEach((el) => el.classList.toggle('tut-hl', el.dataset.tab === s.tab));
   }
 
   function showMenu() {
@@ -1218,7 +1256,7 @@
     if (ex) { ex.remove(); return; }
     const m = document.createElement('div');
     m.className = 'menu';
-    m.innerHTML = `<button data-action="new-game-confirm">${L('Nueva partida…', 'New game…')}</button><button data-action="theme">${L('Modo claro u oscuro', 'Light or dark mode')}</button><button data-action="lang" data-l="${EN ? 'es' : 'en'}" lang="${EN ? 'es' : 'en'}">${EN ? 'Jugar en español' : 'Play in English'}</button><button data-action="export">${L('Descargar la partida', 'Download your game')}</button><button data-action="import">${L('Cargar una partida…', 'Load a game…')}</button><a class="menu-link" href="mailto:${CONTACT}">${L('Contacto', 'Contact')}: ${CONTACT}</a><a class="menu-link" href="https://regalitogames.com/" target="_blank" rel="noopener">${L('Más juegos de Regalito Games', 'More games from Regalito Games')} ↗</a>`;
+    m.innerHTML = `<button data-action="new-game-confirm">${L('Nueva partida…', 'New game…')}</button><button data-action="tutorial">${L('Tutorial', 'Tutorial')}</button><button data-action="theme">${L('Modo claro u oscuro', 'Light or dark mode')}</button><button data-action="lang" data-l="${EN ? 'es' : 'en'}" lang="${EN ? 'es' : 'en'}">${EN ? 'Jugar en español' : 'Play in English'}</button><button data-action="export">${L('Descargar la partida', 'Download your game')}</button><button data-action="import">${L('Cargar una partida…', 'Load a game…')}</button><a class="menu-link" href="mailto:${CONTACT}">${L('Contacto', 'Contact')}: ${CONTACT}</a><a class="menu-link" href="https://regalitogames.com/" target="_blank" rel="noopener">${L('Más juegos de Regalito Games', 'More games from Regalito Games')} ↗</a>`;
     document.body.appendChild(m);
     setTimeout(() => document.addEventListener('click', function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('click', off); } }), 0);
   }
@@ -1309,7 +1347,7 @@
     save();
     $('#app').hidden = false;
     render();
-    showHelp();
+    if (tutorialSeen()) showHelp(); else showTutorial(0);
   }
 
   function loadGame(saved) {
@@ -1323,6 +1361,7 @@
     render();
     if (st.pendingDilemma) showDilemma();
     else if (st.pendingCampaign) showCampaign();
+    else if (!tutorialSeen()) showTutorial(0);
   }
 
   function syncPartyDefaults() {
@@ -1380,6 +1419,9 @@
       case 'cfg-pos': ui.startCfg[t.dataset.axis] = ui.startCfg[t.dataset.axis] === t.dataset.v ? '' : t.dataset.v; syncPartyDefaults(); ui.redrawStart(); break;
       case 'next': nextTurn(); break;
       case 'help': showHelp(); break;
+      case 'tutorial': $('.menu') && $('.menu').remove(); closeModal(); showTutorial(0); break;
+      case 'tut-go': showTutorial(+t.dataset.i); break;
+      case 'tut-end': endTutorial(); closeModal(); break;
       case 'menu': ev.stopPropagation(); showMenu(); break;
       case 'pol-draft-on': ui.draft.active = true; if (ui.draft.v < 0.05) ui.draft.v = 0.5; renderDrawer(); break;
       case 'pol-reset': ui.draft = null; renderDrawer(); break;
