@@ -39,7 +39,7 @@
   // Interest rate on new Spanish debt: benchmark + risk premium + ECB policy
   S.marketRate = (s) => 0.024 + s.riskPremium * 0.06 + (s.ecbRates - 0.4) * 0.05;
   // Budget lines driven by external forces (€bn/yr at value 1)
-  S.externalBudget = [{ sim: 'euFunds', name: L('Fondos europeos de recuperación', 'EU recovery funds'), kind: 'rev', amount: 25 }];
+  S.externalBudget = [{ sim: 'euFunds', name: L('Fondos europeos', 'EU funds'), kind: 'rev', amount: 25 }];
 
   /* ---------------------------------------------------------------
    * INDICATORS (simulation values, 0..1 internally)
@@ -1251,14 +1251,15 @@
     { id: 'boom2006', name: L('La burbuja', 'The bubble'), local: '', year: 2006, difficulty: L('Engañosamente fácil', 'Deceptively easy'),
       desc: L('Grúas por todas partes, crecimiento fuerte, superávit e inmigración récord. La vivienda está disparada y se acerca la crisis financiera mundial.', 'Cranes everywhere, strong growth, a surplus and record immigration. House prices are soaring and the global financial crisis is coming.'),
       apply(X) {
-        X.startYear = 2006; X.gdp0 = 985; X.debt0 = 385; X.targetDeficit0 = -0.02; X.revenueShare0 = 0.4; X.effRate0 = 0.04;
+        X.startYear = 2006; X.gdp0 = 1005; X.debt0 = 393; X.targetDeficit0 = -0.021; X.revenueShare0 = 0.405; X.effRate0 = 0.041;
+        X.lineTargets = { pensions: 0.0733, healthcare: 0.0538, education: 0.0377, unemploymentBenefit: 0.0136, defence: 0.0144, police: 0.0079, incomeTax: 0.0598, corpTax: 0.0314, vat: 0.053, socialContrib: 0.1109, fuelTax: 0.0102, sinTax: 0.0071 };
         setSims(X, { growth: 0.72, unemployment: 0.28, inflation: 0.4, investment: 0.7, productivity: 0.32, precarity: 0.85, tourism: 0.45, energy: 0.3,
           riskPremium: 0.01, housing: 0.82, poverty: 0.46, inequality: 0.5, crime: 0.32, corruption: 0.6, immigration: 0.9, renewables: 0.25,
           emissions: 0.85, water: 0.55, depopulation: 0.5, birthrate: 0.25, gender: 0.5, tension: 0.35, infrastructure: 0.5,
           world: 0.56, climate: 0.43, ageing: 0.38, ecbRates: 0.55, oilPrice: 0.45, geopolitics: 0.45, migrationPressure: 0.55, automation: 0.05, euFunds: 0.3 });
         X.sims.euFunds.drive = { mean: 0.3, rev: 1 };
         X.sims.world.drive = Object.assign({}, X.sims.world.drive, { amp: 0.12, phase: 20 }); // the 2008 crash is on its way
-        setPols(X, { landReform: 0.85, minimumIncome: null, dialogue: 0.2, euthanasia: null, memoryLaw: 0.2, touristTax: null, windfallTax: null,
+        setPols(X, { landReform: 0.85, minimumIncome: null, longTermCare: null, dialogue: 0.2, euthanasia: null, memoryLaw: 0.2, touristTax: null, windfallTax: null,
           touristFlats: null, rentControl: null, minWage: 0.05, wealthTax: 0.5, retirementAge: 0.33, renewableSubsidy: 0.7, nuclearPhaseout: 0.4,
           childcare: 0.1, aiStrategy: null, greenHydrogen: null, energyBonus: null, publicHousing: 0.35, lowEmissionZones: null, evSubsidy: null });
         setTargets(X, { player: 0.43, UC: 0.38, VP: 0.003, IP: 0.05, CC: 0.002, EC: 0.025, CL: 0.032, PV: 0.016, EA: 0.003, BG: 0.008, UCan: 0.009, EV: 0.001 });
@@ -1268,7 +1269,8 @@
       desc: L('Un gobierno de centroderecha con mayoría absoluta hereda un paro altísimo, un déficit enorme, una crisis bancaria y la prima de riesgo disparada.', 'A centre-right government with an absolute majority inherits sky-high unemployment, a huge deficit, a banking crisis and a soaring risk premium.'),
       apply(X) {
         rightWingGovernment(X);
-        X.startYear = 2012; X.gdp0 = 1040; X.debt0 = 890; X.targetDeficit0 = 0.07; X.revenueShare0 = 0.37; X.effRate0 = 0.036;
+        X.startYear = 2012; X.gdp0 = 1036; X.debt0 = 743; X.targetDeficit0 = 0.07; X.revenueShare0 = 0.377; X.effRate0 = 0.042; // deficit without the bank bailout
+        X.lineTargets = { pensions: 0.0998, healthcare: 0.0596, education: 0.0398, unemploymentBenefit: 0.0305, defence: 0.0132, police: 0.0084, incomeTax: 0.0638, corpTax: 0.0167, vat: 0.0453, socialContrib: 0.1105, fuelTax: 0.0099, sinTax: 0.0068 };
         setSims(X, { growth: 0.2, unemployment: 0.8, inflation: 0.3, investment: 0.25, productivity: 0.36, precarity: 0.6, tourism: 0.45, energy: 0.35,
           riskPremium: 0.75, housing: 0.5, poverty: 0.6, inequality: 0.68, crime: 0.33, corruption: 0.65, immigration: 0.15, renewables: 0.32,
           emissions: 0.65, water: 0.5, depopulation: 0.55, birthrate: 0.33, gender: 0.55, tension: 0.6, infrastructure: 0.6,
@@ -1284,7 +1286,8 @@
       desc: L('Un gobierno de centroderecha en minoría. La Generalitat prepara un referéndum ilegal, el paro sigue alto y cuatro partidos se reparten el voto.', 'A minority centre-right government. The Catalan government is preparing an illegal referendum, unemployment is still high and four parties split the vote.'),
       apply(X) {
         rightWingGovernment(X);
-        X.startYear = 2017; X.gdp0 = 1160; X.debt0 = 1145; X.targetDeficit0 = 0.03; X.revenueShare0 = 0.38; X.effRate0 = 0.027;
+        X.startYear = 2017; X.gdp0 = 1170; X.debt0 = 1146; X.targetDeficit0 = 0.031; X.revenueShare0 = 0.38; X.effRate0 = 0.026;
+        X.lineTargets = { pensions: 0.1048, healthcare: 0.0565, education: 0.0378, unemploymentBenefit: 0.0146, defence: 0.0125, police: 0.0075, incomeTax: 0.0633, corpTax: 0.0174, vat: 0.0552, socialContrib: 0.1074, fuelTax: 0.0103, sinTax: 0.0071 };
         setSims(X, { growth: 0.6, unemployment: 0.57, inflation: 0.25, investment: 0.55, productivity: 0.37, precarity: 0.65, tourism: 0.63,
           riskPremium: 0.2, housing: 0.58, poverty: 0.54, inequality: 0.62, corruption: 0.62, immigration: 0.4, renewables: 0.38,
           tension: 0.85, water: 0.55, birthrate: 0.25, world: 0.53, climate: 0.47, ageing: 0.45, ecbRates: 0.1, oilPrice: 0.3, automation: 0.15, euFunds: 0.3 });

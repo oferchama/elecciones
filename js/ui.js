@@ -555,9 +555,10 @@
   function revenueCard() {
     const b = st.lastBudget, mac = b.macro, m0 = st.macro0;
     if (!mac || !m0) return '';
+    const size0 = S.gdp0 / (S.budgetRefGdp || S.gdp0); // tax bases start at this scale
     const chg = (a, z) => { const d = a / z - 1; return `<span class="small ${d >= 0 ? 'good' : 'bad'}">${signed(d * 100, 1)}${PS}</span>`; };
     const rows = b.rev.filter((x) => x.base && x.v >= 0.05).map((x) => `<tr class="click" data-action="open" data-kind="policy" data-id="${x.id}"><td>${esc(x.name)}</td>
-        <td class="num small" data-label="${L('Desde que gobiernas', 'Since you took office')}">${chg(x.scale, 1)}</td><td class="num" data-label="${L('Recaudación', 'Revenue')}">${eur(x.v)}</td></tr>`).join('');
+        <td class="num small" data-label="${L('Desde que gobiernas', 'Since you took office')}">${chg(x.scale, size0)}</td><td class="num" data-label="${L('Recaudación', 'Revenue')}">${eur(x.v)}</td></tr>`).join('');
     return `<div class="card" style="margin-top:16px">
       <div class="card-h"><h3>${L('Recaudación', 'Tax revenue')}</h3><span class="faint small">${L('Cambio desde que gobiernas', 'Change since you took office')}</span></div>
       <div class="kpis" style="margin-bottom:14px">

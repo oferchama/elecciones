@@ -511,7 +511,9 @@
   function policyBudget(st, S, p, v, mac) {
     if (!p.budget) return 0;
     const [, amt, sc] = p.budget;
-    return amt * v * scaleFor(st, S, sc, mac);
+    // A scenario can pin a line to its real starting size (see lineTargets)
+    const k = (st.calib && st.calib.line && st.calib.line[p.id]) || 1;
+    return amt * v * k * scaleFor(st, S, sc, mac);
   }
   function budget(st, S) {
     const rev = [], spend = [];
@@ -609,7 +611,15 @@
     // Calibrate budget so starting deficit/revenue match reality
     st.labourForce = macroParams(S).labourForce;
     st.macro0 = computeMacro(st, S);
-    st.calib = { otherRev: 0, otherSpend: 0 };
+    st.calib = { otherRev: 0, otherSpend: 0, line: {} };
+    // Policy amounts are written for today's economy; older scenarios pin their main lines
+    // to that year's real share of GDP, and the lines then evolve from there
+    Object.entries(S.lineTargets || {}).forEach(([id, share]) => {
+      const p = M.policyById[id], ps = st.policies[id];
+      if (!p || !p.budget || !ps || !ps.active) return;
+      const v = policyBudget(st, S, p, ps.v);
+      if (v > 0) st.calib.line[id] = (share * S.gdp0) / v;
+    });
     const b0 = budget(st, S);
     st.calib.otherRev = S.revenueShare0 * S.gdp0 - b0.revenue;
     const b1 = budget(st, S);
