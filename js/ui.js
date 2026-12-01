@@ -128,7 +128,7 @@
     const sits = S.situations.filter((s) => st.situations[s.id]);
     const evs = E.activeEvents(st, S);
     if (!sits.length && !evs.length) return '';
-    const items = sits.map((s) => `<button class="sit ${s.bad ? 'bad' : 'good'}" data-action="open" data-kind="situation" data-id="${s.id}">${esc(s.name)}</button>`)
+    const items = sits.map((s) => { const k = situationSim(s), lv = k && situationLevels(s, k); return `<button class="sit ${s.bad ? 'bad' : 'good'}" data-action="open" data-kind="situation" data-id="${s.id}" ${lv ? `title="${s.bad ? L('Se resuelve', 'Resolved') : L('Se acaba', 'Ends')}: ${esc(S.sims[k].name)} ${lv.end}"` : ''}>${esc(s.name)}</button>`; })
       .concat(evs.map((e) => `<button class="sit event" data-action="open" data-kind="event" data-id="${e.id}">${esc(e.title)} <span class="faint small">· ${quarters(e.left)}</span></button>`));
     return `<div class="now-strip"><span class="now-h">${L('Ahora mismo', 'Right now')}</span><div class="sit-list">${items.join('')}</div></div>`;
   }
@@ -1034,15 +1034,34 @@
     return `<div><h3>${L('Cambia el tamaño de', 'Changes the size of')}</h3><div class="fx-list">${outs.sort((a, b) => Math.abs(b.a) - Math.abs(a.a)).map((o) => fxRow(o.g, o.a, { scale: 2, color: 'var(--info)', right: `<span class="faint small">${o.a > 0 ? L('crece', 'grows') : L('mengua', 'shrinks')}</span>` })).join('')}</div></div>`;
   }
 
+  // Which indicator drives a situation, and the levels where it starts and ends
+  function situationSim(s) {
+    return Object.keys(S.sims).find((k) => { try { return s.trigger({ ...st.sims, [k]: -999 }) === -999; } catch (e) { return false; } }) || null;
+  }
+  function situationLevels(s, id) {
+    const sim = S.sims[id];
+    const num = (txt) => { const t = String(txt).replace(/−/g, '-'); const n = EN ? t.replace(/,/g, '') : t.replace(/\./g, '').replace(',', '.'); const m = n.match(/-?\d+(\.\d+)?/); return m ? +m[0] : 0; };
+    // Indicators with a bare number (birth rate) need their unit to make sense
+    const val = (v) => { const f = sim.fmt(v); return /^[-−\d.,\s]+$/.test(f) && sim.unit ? `${f} ${esc(sim.unit)}` : esc(f); };
+    const a = num(sim.fmt(s.on)), b = num(sim.fmt(s.off));
+    const above = L('por encima de', 'above'), below = L('por debajo de', 'below');
+    // Some indicators show the reverse of the internal value (reservoirs, transparency), so compare what the player sees
+    return { start: `${a > b ? above : below} ${val(s.on)}`, end: `${b < a ? below : above} ${val(s.off)}`, now: val(st.sims[id]) };
+  }
   function drawerSituation(id) {
     const s = M.situationById[id];
     const on = st.situations[id];
-    const trig = ['housing', 'water', 'growth', 'unemployment', 'tension', 'riskPremium', 'deficitRatio', 'tourism', 'energy', 'crime', 'birthrate', 'productivity', 'corruption'].find((k) => s.trigger({ ...st.sims, [k]: -999 }) === -999) || null;
+    const trig = situationSim(s);
     const ts = trig && S.sims[trig];
+    const lv = ts && situationLevels(s, trig);
     return `
       <div class="dr-head">${drawerNav()}<div class="eyebrow">${L('Situación', 'Situation')} · ${on ? (s.bad ? L('Crisis activa', 'Active crisis') : L('Activa', 'Active')) : L('Inactiva', 'Inactive')}</div><h2>${esc(s.name)}</h2>${closeBtn}</div>
       <div class="dr-body">
         <p class="muted" style="margin:0">${esc(s.desc)}</p>
+        ${lv ? `<table class="tbl sit-levels"><tr><td class="muted">${L('Indicador', 'Indicator')}</td><td class="num"><b>${esc(ts.name)}</b>${ts.unit ? `<div class="small faint">${esc(ts.unit)}</div>` : ''}</td></tr>
+          <tr class="${on ? 'faint' : ''}"><td class="muted">${L('Empieza', 'Starts')}</td><td class="num">${lv.start}</td></tr>
+          <tr class="${on ? '' : 'faint'}"><td class="muted">${s.bad ? L('Se resuelve', 'Resolved') : L('Se acaba', 'Ends')}</td><td class="num"><b>${lv.end}</b></td></tr>
+          <tr><td class="muted">${L('Ahora', 'Now')}</td><td class="num">${lv.now}</td></tr></table>` : ''}
         ${ts && !ts.hidden ? `<button class="btn" data-action="open" data-kind="sim" data-id="${trig}">${L('Ver', 'See')} ${esc(EN ? ts.name : ts.name.toLowerCase())}: ${ts.fmt(st.sims[trig])} →</button>` : ''}
         <div><h3>${L('Mientras dure', 'While it lasts')}</h3><div class="fx-list">${s._fx.map((e) => fxRow(e.t, e.a, { color: kindOf(e.t) === 'sim' ? signColorForSim(e.t, e.a) : undefined, scale: 0.25 })).join('')}${s.capital ? `<div class="small bad" style="padding:6px">${s.capital} ${L('de capital político por trimestre', 'political capital per quarter')}</div>` : ''}</div></div>
       </div>`;
@@ -1313,13 +1332,14 @@
         </div>
         <div class="card form">
           ${saved && saved.version === 3 && !saved.gameOver ? `<button class="btn primary" data-action="continue">${L('Continuar', 'Continue')}: ${esc(saved.player.name)}, ${dateLabel(saved.year, saved.quarter)}</button>` : ''}
-          <div class="field"><label for="f-name">${L('Nombre del partido', 'Party name')}</label><input id="f-name" type="text" maxlength="40" value="${esc(cfg.name)}" data-cfg="name"></div>
+          <div class="field"><label for="f-leader">${L('Nombre del presidente o la presidenta', 'Prime Minister’s name')}</label><input id="f-leader" type="text" maxlength="40" placeholder="${L('Por ejemplo, Carmen Ortega', 'For example, Carmen Ortega')}" value="${esc(cfg.leader)}" data-cfg="leader"></div>
           <div class="row" style="gap:10px">
-            <div class="field" style="width:110px"><label for="f-short">${L('Siglas', 'Initials')}</label><input id="f-short" type="text" maxlength="5" value="${esc(cfg.short)}" data-cfg="short"></div>
-            <div class="field" style="flex:1"><label for="f-leader">${L('Tu nombre', 'Your name')}</label><input id="f-leader" type="text" maxlength="40" placeholder="${L('Por ejemplo, Carmen Ortega', 'For example, Carmen Ortega')}" value="${esc(cfg.leader)}" data-cfg="leader"></div>
+            <div class="field" style="flex:1"><label for="f-name">${L('Nombre del partido', 'Party name')}</label><input id="f-name" type="text" maxlength="40" value="${esc(cfg.name)}" data-cfg="name"></div>
+            <div class="field" style="width:96px"><label for="f-short">${L('Siglas', 'Initials')}</label><input id="f-short" type="text" maxlength="5" value="${esc(cfg.short)}" data-cfg="short"></div>
           </div>
-          <div class="field"><label>${L('Ideología', 'Ideology')}</label><div class="opt-grid c5">${BASE.positions.lr.map((o) => `<button aria-pressed="${cfg.posLr === o.id}" data-action="cfg-pos" data-axis="posLr" data-v="${o.id}" title="${esc(o.desc || '')}">${esc(o.name)}</button>`).join('')}</div></div>
-          <div class="field"><label>${L('Modelo territorial', 'Territorial model')}</label><div class="opt-grid c3">${BASE.positions.cen.map((o) => `<button aria-pressed="${cfg.posCen === o.id}" data-action="cfg-pos" data-axis="posCen" data-v="${o.id}" title="${esc(o.desc || '')}">${esc(o.name)}</button>`).join('')}</div></div>
+          ${(() => { const pos = shownPositions(cfg); return `
+          <div class="field"><label>${L('Ideología', 'Ideology')}</label><div class="opt-grid c5">${BASE.positions.lr.map((o) => `<button aria-pressed="${pos.lr === o.id}" data-action="cfg-pos" data-axis="posLr" data-v="${o.id}" title="${esc(o.desc || '')}">${esc(o.name)}</button>`).join('')}</div></div>
+          <div class="field"><label>${L('Modelo territorial', 'Territorial model')}</label><div class="opt-grid c3">${BASE.positions.cen.map((o) => `<button aria-pressed="${pos.cen === o.id}" data-action="cfg-pos" data-axis="posCen" data-v="${o.id}" title="${esc(o.desc || '')}">${esc(o.name)}</button>`).join('')}</div></div>`; })()}
           ${positionSummary(cfg)}
           <div class="field"><label>${L('Color del partido', 'Party colour')}</label><div class="swatches">${COLORS.map((c) => `<button class="swatch" style="background:${c}" aria-label="Color ${c}" aria-pressed="${cfg.color === c}" data-action="cfg-color" data-c="${c}"></button>`).join('')}</div></div>
           <div class="field"><label>${L('Dificultad', 'Difficulty')}</label><div class="seg">${['easy', 'normal', 'hard'].map((d) => `<button aria-pressed="${cfg.difficulty === d}" data-action="cfg-diff" data-d="${d}">${DIFF[d]}</button>`).join('')}</div></div>
@@ -1383,6 +1403,20 @@
     else if (!tutorialSeen()) showTutorial(0);
   }
 
+  // The ideology and territorial buttons show the scenario's own party until the player picks another
+  function shownPositions(cfg) {
+    if (cfg.preset === 'random') return { lr: cfg.posLr, cen: cfg.posCen }; // the random country also draws your ideology
+    const pd = previewScenario(cfg).playerDefaults;
+    const near = BASE.positions.lr.slice().sort((a, b) => Math.abs(a.lr - pd.lr) - Math.abs(b.lr - pd.lr))[0].id;
+    const cen = pd.cen <= -0.25 ? 'devolution' : pd.cen >= 0.6 ? 'centralist' : 'balanced';
+    return { lr: cfg.posLr || near, cen: cfg.posCen || cen };
+  }
+  function pickPosition(axis, v) {
+    const cfg = ui.startCfg;
+    const def = shownPositions(Object.assign({}, cfg, { [axis]: '' }))[axis === 'posLr' ? 'lr' : 'cen'];
+    if (cfg.preset === 'random') { cfg[axis] = cfg[axis] === v ? '' : v; return; } // a second tap leaves it to chance
+    cfg[axis] = v === def ? '' : v; // choosing the scenario's own stance keeps its exact position
+  }
   function syncPartyDefaults() {
     if (ui.startCfg.nameEdited) return;
     const pd = previewScenario(ui.startCfg).playerDefaults;
@@ -1434,8 +1468,8 @@
       case 'map-mode': MAP.mode = t.dataset.m; renderView(); break;
       case 'social-more': ui.socialAll = true; renderView(); break;
       case 'news-all': ui.newsAll = t.dataset.v === '1'; renderView(); break;
-      case 'cfg-preset': ui.startCfg.preset = t.dataset.p; syncPartyDefaults(); ui.redrawStart(); break;
-      case 'cfg-pos': ui.startCfg[t.dataset.axis] = ui.startCfg[t.dataset.axis] === t.dataset.v ? '' : t.dataset.v; syncPartyDefaults(); ui.redrawStart(); break;
+      case 'cfg-preset': Object.assign(ui.startCfg, { preset: t.dataset.p, posLr: '', posCen: '', nameEdited: false }); syncPartyDefaults(); ui.redrawStart(); break;
+      case 'cfg-pos': pickPosition(t.dataset.axis, t.dataset.v); syncPartyDefaults(); ui.redrawStart(); break;
       case 'next': nextTurn(); break;
       case 'help': showHelp(); break;
       case 'tutorial': $('.menu') && $('.menu').remove(); closeModal(); showTutorial(0); break;
